@@ -486,6 +486,7 @@ function pintarEmps(){
     <label>Correo del encargado<input type="email" value="${esc(e.correo||'')}" data-mail="${esc(e.cod)}" placeholder="Sin correo"></label>
     <div class="clave">${e.p?`<code title="Clave">${esc(e.p)}</code>`:'<span class="pill t0">Clave propia</span>'}
       ${e.correo?`<button class="chico" data-link="${esc(e.cod)}">Enviar enlace</button>`:`<button class="chico" data-key="${esc(e.cod)}">Nueva clave</button>`}
+      <button class="chico pri" data-copy="${esc(e.cod)}">Copiar acceso</button>
       <button class="chico" data-up="${i}" ${i?'':'disabled'} aria-label="Subir en el recorrido">↑</button><button class="chico" data-rm="${esc(e.cod)}">Quitar</button></div></li>`).join('')||'<li class="note" style="display:block">Todavía no hay empresas. Agrega la primera aquí abajo.</li>';
 }
 async function crearCuenta(cod,correo){
@@ -499,7 +500,7 @@ async function asignar(cod,c,extra={}){const w=writeBatch(db);
 $('addEmp').onsubmit=async e=>{e.preventDefault();const n=$('nuevaEmp').value.trim(),correo=$('nuevaMail').value.trim().toLowerCase();if(!n){toast('Escribe el nombre de la empresa');return}
   let i=EMPS.length+1,cod;do{cod='EMP'+String(i++).padStart(2,'0')}while(EMPS.some(z=>z.cod===cod));
   try{const c=await crearCuenta(cod,correo);await asignar(cod,c,{cod,n,dir:$('nuevaDir').value.trim(),orden:Date.now()});
-    $('nuevaEmp').value='';$('nuevaDir').value='';$('nuevaMail').value='';toast(n+' creada · usuario '+cod+' · clave '+c.p);
+    $('nuevaEmp').value='';$('nuevaDir').value='';$('nuevaMail').value='';toast(n+' creada · usuario '+cod+' · clave '+c.p+'. Usa "Copiar acceso" para enviárselos.');
   }catch(err){console.error(err);toast(err.code==='auth/email-already-in-use'?'Ese correo ya está usado por otra cuenta':'No se pudo crear: '+(err.code||err.message))}};
 
 document.addEventListener('change',async e=>{const t=e.target;
@@ -528,6 +529,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     if(b.dataset.up){const i=+b.dataset.up,a=EMPS[i-1],z=EMPS[i],w=writeBatch(db);w.update(doc(db,'empresas',a.cod),{orden:z.orden??i});w.update(doc(db,'empresas',z.cod),{orden:a.orden??i-1});await w.commit()}
     if(b.dataset.st){const k=b.dataset.st;draft[k]=Math.max(0,Math.min(500,draft[k]+Number(b.dataset.d)));$('q'+k).value=draft[k];resumenDraft()}
     if(b.dataset.xls)await excel(b.dataset.xls);
+    if(b.dataset.copy){const e0=EMPS.find(z=>z.cod===b.dataset.copy);
+      const t='Hola, estos son sus datos para pedir colaciones en Buenos Sabores:\n\nEnlace: '+location.origin+location.pathname+'\nUsuario: '+e0.cod+'\nClave: '+(e0.p||'la que ustedes eligieron')+'\n\nEntren, elijan "Soy empresa" y escriban usuario y clave.';
+      try{await navigator.clipboard.writeText(t);toast('Datos de '+e0.n+' copiados. Pégalos en WhatsApp o correo.')}catch(err){toast('Usuario '+e0.cod+' · clave '+(e0.p||'propia'))}}
   }catch(err){console.error(err);toast('Error: '+(err.code||err.message));b.disabled=false}
 });
 $('guardarMenu').onclick=async()=>{const menu={};P.forEach(k=>menu[k]=$('menu'+k).value.trim()||C.menu[k]);
