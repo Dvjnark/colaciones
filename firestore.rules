@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null; }
+    function admin() {
+      return signed() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function duenoDe(cod) {
+      return signed() && exists(/databases/$(database)/documents/empresas/$(cod))
+        && get(/databases/$(database)/documents/empresas/$(cod)).data.uid == request.auth.uid;
+    }
+    function cant(x) { return x is int && x >= 0 && x <= 500; }
+
+    // Lista de administradores: se crea a mano desde la consola
+    match /admins/{uid} {
+      allow read: if signed() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Menú del día y horarios
+    match /config/{docId} {
+      allow read: if signed();
+      allow write: if admin();
+    }
+
+    // Traduce el usuario (EMP01) al correo interno de la cuenta
+    match /login/{cod} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if admin();
+    }
+
+    // Empresas: cada una solo ve su propia ficha
+    match /empresas/{cod} {
+      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow write: if admin();
+    }
+
+    // Pedidos: la empresa crea los suyos con la hora del servidor; nadie los edita
+    match /pedidos/{id} {
+      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow create: if admin() || (
+        duenoDe(request.resource.data.emp)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['emp','uid','fecha','tu','it','menu','createdAt'])
+        && cant(request.resource.data.it.A) && cant(request.resource.data.it.B) && cant(request.resource.data.it.C)
+      );
+      allow update: if false;
+      allow delete: if admin();
+    }
+  }
+}
