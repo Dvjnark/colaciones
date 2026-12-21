@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Buenos Sabores">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Great+Vibes&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fbf4e8;--card:#fffaf2;--ink:#2b1a12;--mute:#7a6253;--pl:#f1e2c9;--ln:#e3cfb0;--t:#c4532b;--t2:#a8431f;--m:#e3a63a;--v:#5f8a2e;--sh:0 8px 24px rgba(80,40,10,.10)}
 *{box-sizing:border-box;min-width:0}
@@ -45,12 +45,12 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 <style>
 header{background:var(--ink);color:#fbf4e8;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}
-header h1{font-size:23px;display:flex;align-items:center;gap:10px}
+header h1{font:32px/1 "Great Vibes",cursive;display:flex;align-items:center;gap:10px}
 header h1 small{font:600 14px "Nunito Sans",sans-serif;opacity:.7}
 #quien{display:flex;gap:10px;align-items:center}
 #quienN{font-size:14px;color:#e6d3b8;text-align:right;line-height:1.2}
 #salir{background:transparent;color:#fbf4e8;border-color:#6b5144}
-@media(max-width:640px){header h1 small{display:none}header h1{font-size:20px}#quienN{display:none}}
+@media(max-width:640px){header h1 small{display:none}header h1{font-size:27px}#quienN{display:none}}
 nav.tabs{background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:60px;z-index:4}
 nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
 nav.tabs button{border:0;background:transparent;border-radius:999px;white-space:nowrap;display:flex;gap:8px;align-items:center;color:var(--mute)}
@@ -58,7 +58,7 @@ nav.tabs button[aria-current=page]{background:var(--t);color:#fff}
 nav.tabs svg{width:20px;height:20px;flex:none}
 </style>
 <header><div class="wrap">
-  <h1><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="17" ry="9" fill="#c4532b"/><ellipse cx="20" cy="21" rx="15" ry="6" fill="#e3a63a"/><circle cx="14" cy="20" r="2.2" fill="#7a9a3a"/><circle cx="23" cy="19" r="2.6" fill="#d9382b"/><circle cx="27" cy="22" r="1.8" fill="#7a9a3a"/><path d="M14 12c0-3 3-3 3-6M20 12c0-3 3-3 3-6M26 12c0-3 3-3 3-6" stroke="#e6d3b8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Buenos Sabores <small>pedidos de colaciones</small></h1>
+  <h1><img src="icono-192.png" alt="" width="40" height="40" style="border-radius:50%">Buenos Sabores <small>pedidos de colaciones</small></h1>
   <div id="quien" class="hide"><span id="quienN"></span><button id="salir" class="chico">Salir</button></div>
 </div></header>
 
@@ -69,8 +69,9 @@ nav.tabs svg{width:20px;height:20px;flex:none}
 #login .hero{background:var(--pl);border-bottom:6px solid var(--t)}
 #login .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;padding-block:40px 48px}
 @media(max-width:860px){#login .hero .wrap{grid-template-columns:minmax(0,1fr)}#login .ilus{order:-1;max-width:520px;margin:0 auto;width:100%}}
-#login h2{font-size:clamp(36px,5vw,56px);color:var(--t)}
-#login h2 span{display:block;color:var(--ink);font-size:.5em;margin-bottom:2px}
+#login h2{font:clamp(54px,7vw,84px)/1 "Great Vibes",cursive;color:var(--t)}
+#login h2 span{font-family:"Bree Serif",serif}
+#login h2 span{display:block;color:var(--ink);font-size:.4em;margin-bottom:6px}
 #login .lead{font-size:18px;max-width:36ch;margin:12px 0 22px}
 .caja{max-width:470px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--pl);border-radius:14px;padding:4px;margin-bottom:16px}
