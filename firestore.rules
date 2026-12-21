@@ -35,6 +35,16 @@ service cloud.firestore {
     match /empresas/{cod} {
       allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
       allow write: if admin();
+      // La empresa solo puede marcar que eligió su propia clave
+      allow update: if signed() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['p'])
+        && request.resource.data.p == '';
+    }
+
+    // Contacto que se muestra en la página de inicio
+    match /publico/{docId} {
+      allow read: if true;
+      allow write: if admin();
     }
 
     // Pedidos: la empresa crea los suyos con la hora del servidor; nadie los edita
