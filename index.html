@@ -3,37 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pedidos de colaciones</title>
+<title>Buenos Sabores · Pedidos de colaciones</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#eeeeea);--mute:light-dark(#5e5e5a,#a9a9a3);--pl:light-dark(#d8d8d4,#2c2c2a);--ln:light-dark(#c4c4bf,#3a3a37);--y:#ffe600;--yi:#111}
+:root{color-scheme:light;--bg:#fbf4e8;--ink:#2b1a12;--mute:#7a6253;--pl:#f1e2c9;--ln:#dcc6a6;--y:#c4532b;--yi:#fff;--mo:#e3a63a;--card:#fffaf2}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:500;line-height:1.08;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bree Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:transparent;border-radius:0;cursor:pointer}
+button{min-height:44px;padding:0 18px;border:1.5px solid var(--ink);background:transparent;border-radius:10px;cursor:pointer;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 button.pri{background:var(--y);color:var(--yi);border-color:var(--y);font-weight:700}
 button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-input{min-height:44px;font-size:16px;padding:0 10px;border:1.5px solid var(--ln);background:var(--bg);border-radius:0}
+input{min-height:44px;font-size:16px;padding:0 12px;border:1.5px solid var(--ln);background:var(--card);border-radius:10px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .scroll{overflow-x:auto}
 .note{font-size:13px;color:var(--mute)}
 .hide{display:none!important}
-header{border-bottom:1.5px solid var(--ink)}
-header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:14px}
-header h1{font-size:22px}
+header{background:var(--ink);color:#fbf4e8}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:12px}
+header h1{font-size:24px;display:flex;align-items:center;gap:10px}
+header h1 small{font:600 14px "Nunito Sans",sans-serif;opacity:.75}
+header .note{color:#e6d3b8}
+header button{border-color:#e6d3b8;color:#fbf4e8}
+header .b0{background:#4a3226;color:#fbf4e8}
+@media(max-width:600px){header h1 small{display:none}header h1{font-size:21px}}
 .clock{display:flex;gap:10px;align-items:center}
 .clock b{font-size:28px;font-weight:500;font-variant-numeric:tabular-nums}
 .badge{padding:4px 10px;font-size:14px;font-weight:700;white-space:nowrap}
-.b1{background:var(--y);color:var(--yi)}.b2{background:var(--ink);color:var(--bg)}.b0{background:var(--pl)}
+.badge{border-radius:999px}
+.b1{background:var(--mo);color:var(--ink)}.b2{background:var(--y);color:#fff}.b0{background:var(--pl)}
 #quien{display:flex;gap:10px;align-items:center}
-#login{background:var(--pl);border-bottom:1.5px solid var(--ink);padding:56px 0 64px}
-#login h2{font-size:clamp(32px,5vw,52px);max-width:16ch}
-#login form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;max-width:640px;margin-top:24px}
-@media(max-width:600px){#login form{grid-template-columns:minmax(0,1fr)}}
-#login input{border-color:var(--ink)}
+#login{background:var(--pl);border-bottom:6px solid var(--y)}
+#login .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;max-width:1240px;margin:0 auto;padding:40px 20px 48px}
+@media(max-width:860px){#login .hero{grid-template-columns:minmax(0,1fr)}#login .ilus{order:-1;max-width:520px;margin:0 auto}}
+#login h2{font-size:clamp(34px,5vw,54px);color:var(--y)}
+#login h2 span{display:block;color:var(--ink);font-size:.55em;margin-bottom:4px}
+#login .lead{font-size:18px;max-width:34ch;margin:12px 0 22px}
+.caja{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(80,40,10,.12);max-width:480px}
+.quien{display:grid;grid-template-columns:1fr 1fr;background:var(--pl);border-radius:12px;padding:4px;margin-bottom:16px}
+.quien button{border:0;border-radius:9px;min-height:42px}
+.quien button[aria-pressed=true]{background:var(--y);color:#fff}
+#login form{display:grid;gap:10px}
+#olvido{background:none;border:0;padding:0;min-height:32px;color:var(--y);text-decoration:underline;font-weight:600;justify-self:start}
+#olvidoMsg{font-size:14px;background:var(--pl);border-radius:10px;padding:10px 12px;margin:0}
+.ilus svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 24px rgba(80,40,10,.25))}
 #cocina .top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);border-bottom:1.5px solid var(--ink)}
 #cocina .top>div{padding:28px 20px}
 #cocina .top .side{background:var(--pl)}
@@ -91,26 +106,110 @@ section.band h2{font-size:28px;margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;display:none;z-index:9;max-width:90vw}
 #cargando{padding:80px 20px;text-align:center;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.platos,.xls{border-radius:16px;overflow:hidden;border-color:var(--ln);background:var(--card)}
+.plato,.xls div{background:var(--card)}
+.plato+.plato,.xls div+div{border-color:var(--ln)}
+.plato .l{color:var(--y);font-family:"Bree Serif",serif;font-weight:400}
+.step button{border-radius:0;border-color:var(--ink)}
+.step button:first-child{border-radius:10px 0 0 10px}.step button:last-child{border-radius:0 10px 10px 0}
+.step input{border-radius:0}
+.tabs{gap:6px}
+#cocina .top{border-color:var(--ln)}
+#cocina .top .side{border-radius:0}
+section.band{border-color:var(--ln)}
+thead th{border-color:var(--ink)}
+.big b{color:var(--y);font-family:"Bree Serif",serif;font-weight:400}
+.emp code,.cl{border-radius:8px}
+#toast{border-radius:12px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <h1>Colaciones · pedidos del día</h1>
+  <h1><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="17" ry="9" fill="#c4532b"/><ellipse cx="20" cy="21" rx="15" ry="6" fill="#e3a63a"/><circle cx="14" cy="20" r="2.2" fill="#7a9a3a"/><circle cx="23" cy="19" r="2.6" fill="#d9382b"/><circle cx="27" cy="22" r="1.8" fill="#7a9a3a"/><path d="M14 12c0-3 3-3 3-6M20 12c0-3 3-3 3-6M26 12c0-3 3-3 3-6" stroke="#e6d3b8" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>Buenos Sabores <small>pedidos de colaciones</small></h1>
   <div class="clock"><b id="hora">--:--</b><span id="estado" class="badge b0">—</span></div>
   <div id="quien" class="hide"><span id="quienN" class="note"></span><button id="salir" style="min-height:36px">Salir</button></div>
 </div></header>
 
 <div id="cargando">Conectando…</div>
 
-<section id="login" class="hide"><div class="wrap">
-  <h2>Ingresa con tu usuario y clave</h2>
-  <p>Las empresas ven el menú y piden. La administración ve los resúmenes, cambia el menú y maneja las claves.</p>
-  <form id="fLogin">
-    <input id="lUser" placeholder="Usuario (ej. EMP01)" aria-label="Usuario" autocomplete="username">
-    <input id="lPass" type="password" placeholder="Clave" aria-label="Clave" autocomplete="current-password">
-    <button class="pri" id="bLogin">Entrar</button>
-  </form>
-  <p class="note" style="margin-top:14px">La administración entra con su correo.</p>
+<section id="login" class="hide"><div class="hero">
+  <div>
+    <h2><span>Bienvenido a</span>Buenos Sabores</h2>
+    <p class="lead">Colaciones caseras para tu empresa. Ingresa para ver el menú del día y hacer tu pedido.</p>
+    <div class="caja">
+      <div class="quien" role="group" aria-label="Tipo de ingreso">
+        <button type="button" id="modoEmp" aria-pressed="true">Soy empresa</button>
+        <button type="button" id="modoAdm" aria-pressed="false">Administración</button>
+      </div>
+      <form id="fLogin">
+        <input id="lUser" placeholder="Usuario de tu empresa (ej. EMP01)" aria-label="Usuario" autocomplete="username">
+        <input id="lPass" type="password" placeholder="Clave" aria-label="Clave" autocomplete="current-password">
+        <button class="pri" id="bLogin">Entrar</button>
+        <button type="button" id="olvido">¿Olvidaste tu clave?</button>
+        <p id="olvidoMsg" class="hide"></p>
+      </form>
+    </div>
+  </div>
+  <div class="ilus" aria-hidden="true">
+    <svg viewBox="0 0 600 460" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="madera" width="600" height="46" patternUnits="userSpaceOnUse"><rect width="600" height="46" fill="#9a6440"/><rect y="44" width="600" height="2" fill="#7d4f31"/><path d="M0 14 Q150 8 300 16 T600 12" stroke="#a9714b" stroke-width="2" fill="none"/><path d="M0 30 Q200 36 380 28 T600 32" stroke="#8b5a39" stroke-width="1.5" fill="none"/></pattern>
+        <radialGradient id="plato" cx=".45" cy=".4"><stop offset="0" stop-color="#fffdf8"/><stop offset="1" stop-color="#ece3d3"/></radialGradient>
+        <radialGradient id="caldo" cx=".4" cy=".35"><stop offset="0" stop-color="#f3c66d"/><stop offset="1" stop-color="#d9973c"/></radialGradient>
+        <radialGradient id="choclo" cx=".4" cy=".35"><stop offset="0" stop-color="#f7d46a"/><stop offset="1" stop-color="#d9a237"/></radialGradient>
+      </defs>
+      <rect width="600" height="460" rx="28" fill="url(#madera)"/>
+      <rect x="250" y="0" width="100" height="460" fill="#efe1c6" opacity=".9"/>
+      <path d="M250 0v460M350 0v460" stroke="#c4532b" stroke-width="6" stroke-dasharray="14 10" opacity=".7"/>
+
+      <!-- Empanadas -->
+      <g transform="translate(145 120)">
+        <circle r="98" fill="url(#plato)" stroke="#d6c8b0" stroke-width="3"/><circle r="74" fill="none" stroke="#e2d6c2" stroke-width="2"/>
+        <g transform="rotate(-25) translate(-8 -30)"><path d="M-52 12A52 52 0 0 1 52 12Z" fill="#d9953f"/><path d="M-52 12A52 52 0 0 1 52 12" fill="none" stroke="#b06f25" stroke-width="7" stroke-dasharray="3 6" stroke-linecap="round"/><path d="M-30 -8q10 -10 22 -4M2 -16q12 -4 22 6" stroke="#f0b965" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+        <g transform="rotate(30) translate(10 26)"><path d="M-50 12A50 50 0 0 1 50 12Z" fill="#dc9b45"/><path d="M-50 12A50 50 0 0 1 50 12" fill="none" stroke="#b06f25" stroke-width="7" stroke-dasharray="3 6" stroke-linecap="round"/><path d="M-26 -6q10 -10 22 -4" stroke="#f0b965" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      </g>
+
+      <!-- Cazuela -->
+      <g transform="translate(455 118)">
+        <circle r="96" fill="#a8461f"/><circle r="96" fill="none" stroke="#7f3315" stroke-width="4"/>
+        <circle r="78" fill="url(#caldo)"/>
+        <g transform="rotate(-20)"><rect x="-46" y="-14" width="70" height="28" rx="14" fill="#f2c94c"/><g fill="#e0ad2d"><circle cx="-34" cy="-5" r="3"/><circle cx="-24" cy="-5" r="3"/><circle cx="-14" cy="-5" r="3"/><circle cx="-4" cy="-5" r="3"/><circle cx="6" cy="-5" r="3"/><circle cx="16" cy="-5" r="3"/><circle cx="-34" cy="5" r="3"/><circle cx="-24" cy="5" r="3"/><circle cx="-14" cy="5" r="3"/><circle cx="-4" cy="5" r="3"/><circle cx="6" cy="5" r="3"/><circle cx="16" cy="5" r="3"/></g></g>
+        <ellipse cx="22" cy="30" rx="26" ry="20" fill="#f3dca0" stroke="#d9bb76" stroke-width="2"/>
+        <ellipse cx="-30" cy="34" rx="22" ry="15" fill="#7a4126"/><ellipse cx="-34" cy="30" rx="10" ry="5" fill="#93563a"/>
+        <circle cx="38" cy="-30" r="11" fill="#e8742a"/><circle cx="38" cy="-30" r="5" fill="#f39a4e"/>
+        <circle cx="-8" cy="-44" r="9" fill="#e8742a"/><circle cx="-8" cy="-44" r="4" fill="#f39a4e"/>
+        <g fill="#5f8a2e"><ellipse cx="0" cy="12" rx="5" ry="3" transform="rotate(30 0 12)"/><ellipse cx="8" cy="8" rx="5" ry="3" transform="rotate(-20 8 8)"/><ellipse cx="50" cy="4" rx="5" ry="3"/><ellipse cx="-50" cy="0" rx="5" ry="3" transform="rotate(40 -50 0)"/></g>
+      </g>
+
+      <!-- Pebre -->
+      <g transform="translate(300 232)">
+        <circle r="40" fill="#a8461f"/><circle r="31" fill="#c9412c"/>
+        <g fill="#6f9a33"><circle cx="-12" cy="-8" r="4"/><circle cx="8" cy="-14" r="3.5"/><circle cx="14" cy="6" r="4"/><circle cx="-6" cy="12" r="3.5"/><circle cx="0" cy="-2" r="3"/></g>
+        <g fill="#f4ead8"><circle cx="-16" cy="6" r="3"/><circle cx="18" cy="-6" r="3"/><circle cx="4" cy="16" r="2.5"/></g>
+      </g>
+
+      <!-- Pastel de choclo -->
+      <g transform="translate(150 345)">
+        <ellipse rx="112" ry="84" fill="#9c3f1b"/><ellipse rx="112" ry="84" fill="none" stroke="#7a2f12" stroke-width="4"/>
+        <ellipse rx="94" ry="68" fill="url(#choclo)"/>
+        <g fill="#b9742a" opacity=".85"><ellipse cx="-40" cy="-20" rx="14" ry="8"/><ellipse cx="18" cy="-30" rx="18" ry="9"/><ellipse cx="44" cy="12" rx="15" ry="9"/><ellipse cx="-14" cy="24" rx="20" ry="10"/><ellipse cx="-58" cy="14" rx="10" ry="6"/></g>
+        <g fill="#8a4c18" opacity=".7"><circle cx="-36" cy="-22" r="4"/><circle cx="22" cy="-30" r="5"/><circle cx="46" cy="12" r="4"/><circle cx="-10" cy="24" r="5"/></g>
+      </g>
+
+      <!-- Ensalada chilena -->
+      <g transform="translate(452 340)">
+        <circle r="100" fill="url(#plato)" stroke="#d6c8b0" stroke-width="3"/><circle r="76" fill="none" stroke="#e2d6c2" stroke-width="2"/>
+        <g><circle cx="-30" cy="-26" r="26" fill="#d9382b"/><circle cx="-30" cy="-26" r="19" fill="#ee5a44"/><g fill="#f6d36b"><circle cx="-38" cy="-30" r="3"/><circle cx="-24" cy="-34" r="3"/><circle cx="-26" cy="-18" r="3"/></g></g>
+        <g><circle cx="28" cy="-22" r="25" fill="#d9382b"/><circle cx="28" cy="-22" r="18" fill="#ee5a44"/><g fill="#f6d36b"><circle cx="20" cy="-26" r="3"/><circle cx="34" cy="-28" r="3"/><circle cx="30" cy="-14" r="3"/></g></g>
+        <g><circle cx="0" cy="26" r="26" fill="#d9382b"/><circle cx="0" cy="26" r="19" fill="#ee5a44"/><g fill="#f6d36b"><circle cx="-8" cy="22" r="3"/><circle cx="7" cy="20" r="3"/><circle cx="2" cy="34" r="3"/></g></g>
+        <g fill="none" stroke="#f7f1ff" stroke-width="5" stroke-linecap="round"><path d="M-56 10q14 -18 32 -4"/><path d="M30 18q16 -14 30 6"/><path d="M-14 -4q14 -12 28 2"/></g>
+        <g fill="#5f8a2e"><ellipse cx="-50" cy="30" rx="5" ry="3"/><ellipse cx="48" cy="40" rx="5" ry="3" transform="rotate(30 48 40)"/><ellipse cx="4" cy="-50" rx="5" ry="3"/></g>
+      </g>
+
+      <!-- Servilleta y tenedor -->
+      <g transform="translate(300 380) rotate(-8)"><rect x="-34" y="-40" width="68" height="80" rx="6" fill="#f4ead8"/><path d="M-34 -10h68M-34 10h68" stroke="#c4532b" stroke-width="3"/><rect x="-4" y="-56" width="8" height="100" rx="4" fill="#cfc6b8"/><path d="M-10 -56v-22M-3 -56v-22M3 -56v-22M10 -56v-22" stroke="#cfc6b8" stroke-width="4" stroke-linecap="round"/></g>
+    </svg>
+  </div>
 </div></section>
 
 <main id="cocina" class="hide">
@@ -177,7 +276,7 @@ section.band h2{font-size:28px;margin-bottom:6px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
 import {getFirestore,doc,getDoc,setDoc,updateDoc,deleteDoc,collection,addDoc,query,where,onSnapshot,getDocs,serverTimestamp,writeBatch} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
 // ====== PEGAR AQUÍ LA CONFIGURACIÓN DE FIREBASE (paso 4 de la guía) ======
@@ -237,12 +336,23 @@ onAuthStateChanged(auth,async u=>{
     const e=q.docs[0].data();rol='empresa';miCod=e.cod;$('quienN').textContent=e.n;$('eTitle').textContent='Hola, '+e.n;iniciarEmpresa();
   }catch(err){console.error(err);toast('No se pudo cargar: '+err.code);signOut(auth)}
 });
+let modo='emp';
+function setModo(m){modo=m;$('modoEmp').setAttribute('aria-pressed',m==='emp');$('modoAdm').setAttribute('aria-pressed',m==='adm');
+  $('lUser').placeholder=m==='emp'?'Usuario de tu empresa (ej. EMP01)':'Correo de administración';
+  $('lUser').type=m==='emp'?'text':'email';$('olvidoMsg').classList.add('hide');$('lUser').focus()}
+$('modoEmp').onclick=()=>setModo('emp');$('modoAdm').onclick=()=>setModo('adm');
 $('fLogin').onsubmit=async e=>{e.preventDefault();const u=$('lUser').value.trim(),p=$('lPass').value;if(!u||!p)return;
   $('bLogin').disabled=true;
   try{let email=u;
-    if(!u.includes('@')){const l=await getDoc(doc(db,'login',u.toUpperCase()));if(!l.exists())throw{code:'x'};email=l.data().email}
+    if(modo==='emp'){if(u.includes('@'))throw{code:'x'};const l=await getDoc(doc(db,'login',u.toUpperCase()));if(!l.exists())throw{code:'x'};email=l.data().email}
+    else if(!u.includes('@'))throw{code:'x'};
     await signInWithEmailAndPassword(auth,email,p);$('lPass').value='';
-  }catch(err){toast('Usuario o clave incorrectos')}finally{$('bLogin').disabled=false}};
+  }catch(err){toast(modo==='emp'?'Usuario o clave incorrectos':'Correo o clave incorrectos')}finally{$('bLogin').disabled=false}};
+$('olvido').onclick=async()=>{const m=$('olvidoMsg');m.classList.remove('hide');
+  if(modo==='emp'){m.textContent='Pídele a Buenos Sabores una clave nueva. Te la entregan al momento y la anterior deja de funcionar.';return}
+  const u=$('lUser').value.trim();if(!u.includes('@')){m.textContent='Escribe tu correo arriba y vuelve a apretar "¿Olvidaste tu clave?".';return}
+  try{await sendPasswordResetEmail(auth,u);m.textContent='Si ese correo es de administración, te llegó un enlace para crear una clave nueva. Revisa también la carpeta de spam.'}
+  catch(err){m.textContent='No se pudo enviar el correo ('+err.code+').'}};
 $('salir').onclick=()=>signOut(auth);
 
 function escucharConfig(cb){subs.push(onSnapshot(doc(db,'config','general'),s=>{if(s.exists())C={...DEF,...s.data()};else if(rol==='admin')setDoc(doc(db,'config','general'),DEF);cb()}))}
