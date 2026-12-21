@@ -201,7 +201,7 @@ const fechaDe=d=>fF.format(d);
 const minDe=d=>{const[a,b]=fH.format(d).split(':').map(Number);return a*60+b};
 const m=h=>{const[a,b]=h.split(':').map(Number);return a*60+b};
 const hm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
-const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',3200)};
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',t.length>60?9000:3200)};
 const bc=n=>n%2?'b1':'b2';
 const clave=()=>String(Math.floor(100000+Math.random()*900000));
 
@@ -233,7 +233,7 @@ onAuthStateChanged(auth,async u=>{
   try{
     if((await getDoc(doc(db,'admins',u.uid))).exists()){rol='admin';$('quienN').textContent='Administración';iniciarAdmin();return}
     const q=await getDocs(query(collection(db,'empresas'),where('uid','==',u.uid)));
-    if(q.empty){toast('Esta cuenta ya no está activa');signOut(auth);return}
+    if(q.empty){toast('Esta cuenta no es administración ni empresa. Su UID es '+u.uid+' (revisa la colección admins)');console.warn('UID',u.uid);setTimeout(()=>signOut(auth),9000);return}
     const e=q.docs[0].data();rol='empresa';miCod=e.cod;$('quienN').textContent=e.n;$('eTitle').textContent='Hola, '+e.n;iniciarEmpresa();
   }catch(err){console.error(err);toast('No se pudo cargar: '+err.code);signOut(auth)}
 });
