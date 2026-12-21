@@ -41,6 +41,80 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 </style>
 </head>
 <body>
+<style>
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#4a2d1d,#1c100a 70%);transition:opacity .5s}
+#splash.fuera{opacity:0;pointer-events:none}
+#splash svg{width:min(82vw,70vh,460px);height:auto;overflow:visible}
+#splash .an1,#splash .an2{stroke-dasharray:1400;stroke-dashoffset:1400;animation:spDib 1s ease-out forwards}
+#splash .an2{animation-delay:.15s}
+#splash .sp-ut{opacity:0;transform-box:fill-box;transform-origin:center;animation:spUt .7s .75s cubic-bezier(.2,.9,.3,1.25) forwards}
+#splash .sp-go{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:spGo .75s 1.2s cubic-bezier(.2,.8,.25,1) forwards}
+#splash .sp-no{opacity:0;clip-path:inset(0 100% 0 0);animation:spNo .9s 1.85s ease-out forwards}
+#splash .sp-su{opacity:0;animation:spSu .5s 2.5s ease-out forwards}
+@keyframes spDib{to{stroke-dashoffset:0}}
+@keyframes spUt{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes spGo{from{opacity:0;transform:scale(2.6) translateY(-40px)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes spNo{to{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes spSu{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+<div id="splash" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Buenos Sabores">
+  <defs>
+    <radialGradient id="fondo" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#4a2d1d"/><stop offset="1" stop-color="#1c100a"/></radialGradient>
+    <radialGradient id="tela" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#f1ebe0"/><stop offset="1" stop-color="#cfc4b2"/></radialGradient>
+    <linearGradient id="banda" x1="0" x2="1"><stop offset="0" stop-color="#d9cfbd"/><stop offset=".35" stop-color="#fbf8f2"/><stop offset="1" stop-color="#cdc1ad"/></linearGradient>
+    <linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#8d949b"/><stop offset=".35" stop-color="#f4f6f8"/><stop offset=".6" stop-color="#c3c8cd"/><stop offset="1" stop-color="#7c838a"/></linearGradient>
+    <radialGradient id="cazo" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c9ced3"/><stop offset="1" stop-color="#6f767d"/></radialGradient>
+    <linearGradient id="madera" x1="0" x2="1"><stop offset="0" stop-color="#7a4a22"/><stop offset=".4" stop-color="#d49a5c"/><stop offset="1" stop-color="#7f4e26"/></linearGradient>
+    <radialGradient id="cuchara" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e2ad70"/><stop offset="1" stop-color="#8a5529"/></radialGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d28a"/><stop offset=".5" stop-color="#c9973f"/><stop offset="1" stop-color="#f0cf85"/></linearGradient>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".45"/></filter>
+  </defs>
+  
+  <circle class="an1" cx="256" cy="256" r="222" fill="none" stroke="url(#oro)" stroke-width="5"/>
+  <circle class="an2" cx="256" cy="256" r="210" fill="none" stroke="#c9973f" stroke-width="1.5" opacity=".7"/>
+
+  <!-- Cucharón y cuchara de palo cruzados -->
+  <g class="sp-ut" filter="url(#sombra)">
+    <g transform="translate(256 246) rotate(-36)">
+      <rect x="-9" y="-150" width="18" height="180" rx="9" fill="url(#metal)"/>
+      <path d="M0 -150 q0 -26 -22 -26" fill="none" stroke="url(#metal)" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="0" cy="60" rx="38" ry="33" fill="url(#cazo)"/>
+      <ellipse cx="0" cy="55" rx="29" ry="21" fill="#5b6168" opacity=".55"/>
+      <path d="M-26 48 q26 -16 52 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(256 246) rotate(36)">
+      <rect x="-8" y="-150" width="16" height="180" rx="8" fill="url(#madera)"/>
+      <ellipse cx="0" cy="62" rx="26" ry="38" fill="url(#cuchara)"/>
+      <ellipse cx="-5" cy="55" rx="12" ry="19" fill="#f0c48e" opacity=".35"/>
+    </g>
+  </g>
+
+  <!-- Gorro de chef -->
+  <g class="sp-go" filter="url(#sombra)">
+    <g fill="url(#tela)">
+      <circle cx="198" cy="150" r="46"/><circle cx="314" cy="150" r="46"/>
+      <circle cx="228" cy="118" r="48"/><circle cx="284" cy="118" r="48"/>
+      <circle cx="256" cy="104" r="50"/>
+      <rect x="168" y="140" width="176" height="62" rx="20"/>
+    </g>
+    <path d="M222 150 q6 -30 0 -52M256 152 q0 -34 0 -60M290 150 q-6 -30 0 -52" fill="none" stroke="#d8cdbb" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <rect x="186" y="186" width="140" height="54" rx="8" fill="url(#banda)"/>
+    <path d="M214 192v42M242 192v42M270 192v42M298 192v42" stroke="#c4b8a3" stroke-width="2" opacity=".7"/>
+    <rect x="186" y="186" width="140" height="8" rx="4" fill="#c4532b"/>
+  </g>
+
+  <text class="sp-no" x="256" y="400" text-anchor="middle" font-family="Great Vibes" font-size="54" fill="#fbf4e8">Buenos Sabores</text>
+  <path class="sp-su" d="M196 424h120" stroke="url(#oro)" stroke-width="2.5" stroke-linecap="round"/>
+  <text class="sp-su" x="256" y="448" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="4" fill="#c9973f">COLACIONES</text>
+</svg>
+</div>
+<script>
+{const sp=document.getElementById('splash');let visto=false;
+ try{visto=sessionStorage.getItem('bsSplash')==='1';sessionStorage.setItem('bsSplash','1')}catch(e){}
+ const quitar=()=>{if(!sp.isConnected)return;sp.classList.add('fuera');setTimeout(()=>sp.remove(),550)};
+ if(visto)sp.remove();else{sp.addEventListener('click',quitar);setTimeout(quitar,matchMedia('(prefers-reduced-motion: reduce)').matches?700:3400)}}
+</script>
 
 <style>
 header{background:var(--ink);color:#fbf4e8;position:sticky;top:0;z-index:5}
