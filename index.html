@@ -86,6 +86,12 @@ nav.tabs svg{width:20px;height:20px;flex:none}
 .paso{display:flex;gap:14px;align-items:flex-start}
 .paso b{flex:none;width:44px;height:44px;border-radius:50%;background:var(--t);color:#fff;display:grid;place-items:center;font:22px "Bree Serif",serif}
 .paso h3{font-size:20px}
+.instalar{margin-top:16px;display:grid;gap:8px}
+.instalar p{margin:0;font-weight:700;font-size:15px}
+.instalar .bts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.instalar button{display:flex;gap:8px;align-items:center;justify-content:center}
+.instalar svg{width:20px;height:20px;flex:none}
+#instMsg ol{margin:6px 0 0;padding-left:20px}
 footer{background:var(--ink);color:#e6d3b8;padding:22px 0;font-size:15px}
 footer a{color:#fbe3b4}
 </style>
@@ -106,6 +112,14 @@ footer a{color:#fbe3b4}
           <button type="button" class="link" id="olvido">¿Olvidaste tu clave?</button>
           <p id="olvidoMsg" class="aviso hide"></p>
         </form>
+        <div class="instalar" id="instalar">
+          <p>Instala la app en tu teléfono</p>
+          <div class="bts">
+            <button type="button" id="instAnd"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 9.48l1.84-3.18a.38.38 0 0 0-.66-.38l-1.87 3.23a11.4 11.4 0 0 0-9.82 0L5.22 5.92a.38.38 0 1 0-.66.38L6.4 9.48A10.8 10.8 0 0 0 1 18h22a10.8 10.8 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg>Android</button>
+            <button type="button" id="instIos"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.62c-.02-2.3 1.88-3.41 1.97-3.46-1.07-1.57-2.74-1.78-3.33-1.8-1.42-.14-2.77.83-3.49.83-.72 0-1.83-.81-3.01-.79-1.55.02-2.98.9-3.78 2.29-1.61 2.8-.41 6.94 1.16 9.21.77 1.11 1.68 2.36 2.88 2.31 1.16-.05 1.6-.75 3-.75s1.79.75 3.01.72c1.25-.02 2.04-1.13 2.8-2.25.88-1.29 1.24-2.54 1.26-2.6-.03-.01-2.42-.93-2.47-3.71zM14.08 5.87c.64-.77 1.07-1.85.95-2.92-.92.04-2.03.61-2.69 1.38-.59.68-1.1 1.77-.96 2.82 1.02.08 2.07-.52 2.7-1.28z"/></svg>iPhone</button>
+          </div>
+          <div id="instMsg" class="aviso hide"></div>
+        </div>
       </div>
     </div>
     <div class="ilus" aria-hidden="true"><svg viewBox="0 0 600 460" xmlns="http://www.w3.org/2000/svg">
@@ -661,6 +675,19 @@ $('fClave').onsubmit=async e=>{e.preventDefault();const a=$('c1').value,b=$('c2'
   if(a.length<6){toast('La clave debe tener al menos 6 caracteres');return}if(a!==b){toast('Las dos claves no coinciden');return}
   try{await updatePassword(auth.currentUser,a);await updateDoc(doc(db,'empresas',miCod),{p:''});$('c1').value='';$('c2').value='';toast('Clave cambiada. Úsala la próxima vez que entren.')}
   catch(err){toast(err.code==='auth/requires-recent-login'?'Por seguridad, sal y vuelve a entrar, y luego cambia la clave':'No se pudo cambiar: '+(err.code||err.message))}};
+
+// ---------- Instalar en el teléfono ----------
+let promptInst=null;
+const enApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(enApp)$('instalar').classList.add('hide');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInst=e});
+addEventListener('appinstalled',()=>{$('instalar').classList.add('hide');toast('¡Listo! Buenos Sabores quedó instalada en tu teléfono.')});
+const instMsg=h=>{const x=$('instMsg');x.innerHTML=h;x.classList.remove('hide')};
+$('instAnd').onclick=async()=>{
+  if(promptInst){promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;if(r.outcome!=='accepted')instMsg('Instalación cancelada. Puedes intentarlo de nuevo cuando quieras.');return}
+  instMsg('<b>En Android, desde Chrome:</b><ol><li>Aprieta los tres puntos (⋮) arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>')};
+$('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 setInterval(reloj,20000);reloj();
 </script>
