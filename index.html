@@ -37,6 +37,31 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap}
 .t1{background:#fbe3b4;color:#7a4b07}.t2{background:#f6d2c4;color:#8a2f12}.t0{background:var(--pl);color:var(--mute)}
 .scroll{overflow-x:auto}
+.comandaBox{margin-top:16px;border:1.5px dashed var(--ln);border-radius:14px;padding:14px;display:grid;gap:10px}
+.comandaBox .opc{display:flex;flex-wrap:wrap;gap:8px 18px}
+.comandaBox label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.comandaBox input{width:auto;min-height:0}
+#comanda{display:none}
+@media print{
+  body>*:not(#comanda){display:none!important}
+  body{background:#fff}
+  #comanda{display:block!important;color:#000;font:13px/1.35 Arial,Helvetica,sans-serif}
+  .cm{page-break-inside:avoid;break-inside:avoid;margin-bottom:14px}
+  .cm.salto{page-break-after:always;break-after:page}
+  .cm h1{font:bold 20px Arial;margin:0}
+  .cm .sub{font-size:12px;margin:2px 0 8px}
+  .cm table{width:100%;border-collapse:collapse}
+  .cm th,.cm td{border-bottom:1px solid #999;padding:4px 3px;text-align:right}
+  .cm th:first-child,.cm td:first-child{text-align:left}
+  .cm .tot td{font-weight:bold;border-top:2px solid #000;border-bottom:0}
+  .cm .prod{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .cm .prod div{border:2px solid #000;padding:4px 8px;font-weight:bold}
+  .cm .emp{border-top:2px dashed #000;padding-top:6px;margin-top:8px}
+  .cm .emp b{font-size:15px}
+  .cm .big{font-size:22px;font-weight:bold}
+  .cm .chk{display:inline-block;width:12px;height:12px;border:1.5px solid #000;margin-right:6px;vertical-align:-2px}
+  .tk{font-size:12px}.tk .cm h1{font-size:17px}.tk .cm .big{font-size:18px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -290,6 +315,18 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
         <h3>Por empresa, en orden de reparto</h3>
         <div class="scroll"><table id="tabla"></table></div>
         <div class="acts"><button class="pri" id="copiar">Copiar resumen para el reparto</button></div>
+        <div class="comandaBox">
+          <b>Imprimir comanda</b>
+          <div class="opc">
+            <label><input type="radio" name="cmFormato" value="hoja" checked> Hoja (carta/oficio)</label>
+            <label><input type="radio" name="cmFormato" value="ticket"> Ticket 80 mm</label>
+          </div>
+          <div class="opc">
+            <label><input type="radio" name="cmTipo" value="resumen" checked> Todo en una</label>
+            <label><input type="radio" name="cmTipo" value="empresa"> Una por empresa</label>
+          </div>
+          <button class="pri" id="imprimir">Imprimir comanda</button>
+        </div>
         <div id="faltanBox" style="margin-top:16px"></div>
       </div>
       <div class="card">
@@ -423,6 +460,8 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
   </div></div>
 </main>
 
+<div id="comanda"></div>
+<style id="cmPagina"></style>
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:92vw;box-shadow:var(--sh)"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -659,6 +698,30 @@ async function excel(id){
   add(det,'Detalle',[12,8,7,28,26,6,26,6,26,6,26,8]);
   XLSX.writeFile(wb,'Buenos Sabores '+nombre+'.xlsx');
 }
+
+// ---------- Comanda para imprimir ----------
+$('imprimir').onclick=()=>{
+  const formato=document.querySelector('[name=cmFormato]:checked').value,tipo=document.querySelector('[name=cmTipo]:checked').value;
+  const list=PEDS.filter(p=>turno===0||tuPed(p)===turno),r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
+  if(!emps.length){toast('No hay pedidos en este turno para imprimir');return}
+  emps.forEach(e=>P.forEach(k=>T[k]+=r[e.cod][k]));
+  const ahora=new Date(),tTxt=turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')';
+  const cab=`<h1>Buenos Sabores · Comanda</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · impresa ${hm(minDe(ahora))}</div>`;
+  const linea=(k,n)=>`<div><span class="chk"></span>${n} × ${esc(C.menu[k])}</div>`;
+  let h='';
+  if(tipo==='resumen'){
+    h=`<div class="cm">${cab}<div><b>Producción total: ${tot(T)}</b></div><div class="prod">${P.map(k=>`<div>${k} · ${esc(C.menu[k])}: ${T[k]}</div>`).join('')}</div>
+      <table><thead><tr><th>#</th><th style="text-align:left">Empresa</th>${P.map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+      ${emps.map((e,i)=>{const x=r[e.cod];return `<tr><td>${i+1}</td><td style="text-align:left"><b>${esc(e.n)}</b><br><small>${esc(e.dir)}</small></td>${P.map(k=>`<td>${x[k]||''}</td>`).join('')}<td><b>${tot(x)}</b></td></tr>`}).join('')}
+      <tr class="tot"><td></td><td style="text-align:left">Total</td>${P.map(k=>`<td>${T[k]}</td>`).join('')}<td>${tot(T)}</td></tr></tbody></table></div>`;
+  }else{
+    h=`<div class="cm salto">${cab}<div><b>Producción total: ${tot(T)}</b></div><div class="prod">${P.map(k=>`<div>${k} · ${esc(C.menu[k])}: ${T[k]}</div>`).join('')}</div>${emps.map((e,i)=>`<div>${i+1}. ${esc(e.n)}: ${tot(r[e.cod])}</div>`).join('')}</div>`+
+      emps.map((e,i)=>{const x=r[e.cod];return `<div class="cm salto"><div class="sub">Buenos Sabores · ${esc(tTxt)} · reparto n.º ${i+1} de ${emps.length}</div><div class="big">${esc(e.n)}</div><div>${esc(e.dir)}</div><div class="emp">${P.filter(k=>x[k]).map(k=>linea(k,x[k])).join('')}<div style="margin-top:6px"><b>Total: ${ct(tot(x))}</b></div></div></div>`}).join('');
+  }
+  $('comanda').className=formato==='ticket'?'tk':'';$('comanda').innerHTML=h;
+  $('cmPagina').textContent=formato==='ticket'?'@media print{@page{size:80mm auto;margin:3mm}#comanda{width:74mm}}':'@media print{@page{margin:12mm}}';
+  setTimeout(()=>window.print(),50);
+};
 
 // ---------- Empresa ----------
 const TE=[['pedir','Pedir hoy'],['mios','Mis pedidos'],['cuenta','Mi cuenta']];
