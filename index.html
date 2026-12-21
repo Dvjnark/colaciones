@@ -45,14 +45,17 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#4a2d1d,#1c100a 70%);transition:opacity .5s}
 #splash.fuera{opacity:0;pointer-events:none}
 #splash svg{width:min(82vw,70vh,460px);height:auto;overflow:visible}
-#splash .an1,#splash .an2{stroke-dasharray:1400;stroke-dashoffset:1400;animation:spDib 1s ease-out forwards}
-#splash .an2{animation-delay:.15s}
-#splash .sp-ut{opacity:0;transform-box:fill-box;transform-origin:center;animation:spUt .7s .75s cubic-bezier(.2,.9,.3,1.25) forwards}
-#splash .sp-go{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:spGo .75s 1.2s cubic-bezier(.2,.8,.25,1) forwards}
-#splash .sp-no{opacity:0;clip-path:inset(0 100% 0 0);animation:spNo .9s 1.85s ease-out forwards}
-#splash .sp-su{opacity:0;animation:spSu .5s 2.5s ease-out forwards}
+#splash .an1,#splash .an2{stroke-dasharray:1400;stroke-dashoffset:1400;animation:spDib .9s linear forwards}
+#splash .an2{animation-delay:.12s}
+#splash .sp-l,#splash .sp-c{opacity:0;transform-box:view-box;transform-origin:256px 246px}
+#splash .sp-l{animation:spDer .9s .55s cubic-bezier(.22,.9,.3,1) forwards}
+#splash .sp-c{animation:spIzq .9s .55s cubic-bezier(.22,.9,.3,1) forwards}
+#splash .sp-go{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:spGo .75s 1.35s cubic-bezier(.2,.8,.25,1) forwards}
+#splash .sp-no{opacity:0;clip-path:inset(0 100% 0 0);animation:spNo .9s 2.05s ease-out forwards}
+#splash .sp-su{opacity:0;animation:spSu .5s 2.75s ease-out forwards}
 @keyframes spDib{to{stroke-dashoffset:0}}
-@keyframes spUt{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes spDer{from{opacity:0;transform:translate(460px,-60px) scale(2.6) rotate(30deg)}30%{opacity:1}to{opacity:1;transform:none}}
+@keyframes spIzq{from{opacity:0;transform:translate(-460px,-60px) scale(2.6) rotate(-30deg)}30%{opacity:1}to{opacity:1;transform:none}}
 @keyframes spGo{from{opacity:0;transform:scale(2.6) translateY(-40px)}60%{opacity:1}to{opacity:1;transform:none}}
 @keyframes spNo{to{opacity:1;clip-path:inset(0 0 0 0)}}
 @keyframes spSu{to{opacity:1}}
@@ -75,19 +78,19 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   <circle class="an2" cx="256" cy="256" r="210" fill="none" stroke="#c9973f" stroke-width="1.5" opacity=".7"/>
 
   <!-- Cucharón y cuchara de palo cruzados -->
-  <g class="sp-ut" filter="url(#sombra)">
-    <g transform="translate(256 246) rotate(-36)">
+  <g filter="url(#sombra)">
+    <g class="sp-l"><g transform="translate(256 246) rotate(-36)">
       <rect x="-9" y="-150" width="18" height="180" rx="9" fill="url(#metal)"/>
       <path d="M0 -150 q0 -26 -22 -26" fill="none" stroke="url(#metal)" stroke-width="12" stroke-linecap="round"/>
       <ellipse cx="0" cy="60" rx="38" ry="33" fill="url(#cazo)"/>
       <ellipse cx="0" cy="55" rx="29" ry="21" fill="#5b6168" opacity=".55"/>
       <path d="M-26 48 q26 -16 52 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7" stroke-linecap="round"/>
-    </g>
-    <g transform="translate(256 246) rotate(36)">
+    </g></g>
+    <g class="sp-c"><g transform="translate(256 246) rotate(36)">
       <rect x="-8" y="-150" width="16" height="180" rx="8" fill="url(#madera)"/>
       <ellipse cx="0" cy="62" rx="26" ry="38" fill="url(#cuchara)"/>
       <ellipse cx="-5" cy="55" rx="12" ry="19" fill="#f0c48e" opacity=".35"/>
-    </g>
+    </g></g>
   </g>
 
   <!-- Gorro de chef -->
@@ -113,7 +116,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 {const sp=document.getElementById('splash');let visto=false;
  try{visto=sessionStorage.getItem('bsSplash')==='1';sessionStorage.setItem('bsSplash','1')}catch(e){}
  const quitar=()=>{if(!sp.isConnected)return;sp.classList.add('fuera');setTimeout(()=>sp.remove(),550)};
- if(visto)sp.remove();else{sp.addEventListener('click',quitar);setTimeout(quitar,matchMedia('(prefers-reduced-motion: reduce)').matches?700:3400)}}
+ if(visto)sp.remove();else{sp.addEventListener('click',quitar);setTimeout(quitar,matchMedia('(prefers-reduced-motion: reduce)').matches?700:3700)}}
 </script>
 
 <style>
