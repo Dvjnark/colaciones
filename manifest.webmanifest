@@ -1,6 +1,6 @@
 {
-  "name": "Buenos Sabores · Pedidos de colaciones",
-  "short_name": "Buenos Sabores",
+  "name": "Gastro Service · Pedidos de colaciones",
+  "short_name": "Gastro Service",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

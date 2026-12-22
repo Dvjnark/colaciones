@@ -54,7 +54,8 @@ service cloud.firestore {
         duenoDe(request.resource.data.emp)
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.createdAt == request.time
-        && request.resource.data.keys().hasOnly(['emp','uid','fecha','tu','it','menu','createdAt'])
+        && request.resource.data.keys().hasOnly(['emp','uid','fecha','tu','it','menu','createdAt','nombres'])
+        && (!('nombres' in request.resource.data) || request.resource.data.nombres is map)
         && cant(request.resource.data.it.A) && cant(request.resource.data.it.B) && cant(request.resource.data.it.C)
       );
       allow update: if false;

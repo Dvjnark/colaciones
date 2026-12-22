@@ -44,7 +44,7 @@
     <rect x="186" y="186" width="140" height="8" rx="4" fill="#c4532b"/>
   </g>
 
-  <text x="256" y="400" text-anchor="middle" font-family="Great Vibes" font-size="54" fill="#fbf4e8">Buenos Sabores</text>
+  <text x="256" y="400" text-anchor="middle" font-family="Great Vibes" font-size="54" fill="#fbf4e8">Gastro Service</text>
   <path d="M196 424h120" stroke="url(#oro)" stroke-width="2.5" stroke-linecap="round"/>
   <text x="256" y="448" text-anchor="middle" font-family="Georgia,serif" font-size="15" letter-spacing="4" fill="#c9973f">COLACIONES</text>
 </svg>
