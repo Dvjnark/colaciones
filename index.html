@@ -70,6 +70,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .totE{font-weight:bold;text-align:right;border-top:1px dashed #000;margin-top:6px;padding-top:4px}
   .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
   .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
+  .cm .nota{font-style:italic;font-weight:bold}
   .cm .noms{font-size:11px;margin:1px 0 4px 18px}
   .cm .chk{display:inline-block;width:12px;height:12px;border:1.5px solid #000;margin-right:6px;vertical-align:-2px}
   .tk{font-size:12px}.tk .cm h1{font-size:17px}.tk .cm .big{font-size:18px}
@@ -404,6 +405,9 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 .claveF{display:grid;gap:12px;max-width:420px}
 .nombres{display:grid;gap:6px;max-height:280px;overflow:auto;padding-right:4px}
 .nombres input{min-height:40px;font-size:15px}
+.nombres .fila{display:grid;grid-template-columns:1.6em minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center}
+.nombres .nro{font-weight:800;color:var(--mute);text-align:right;font-size:14px}
+@media(max-width:420px){.nombres .fila{grid-template-columns:1.4em minmax(0,1fr)}.nombres .fila input[data-tk]{grid-column:2}}
 .plato .link{justify-self:start}
 </style>
 <main id="empresa" class="hide">
@@ -479,7 +483,7 @@ const ICON={hoy:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',menu
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 
 const DEF={menu:{A:'Plato A',B:'Plato B',C:'Plato C'},abre:'09:00',cortes:['10:55','12:30']};
-let draftN={A:[],B:[],C:[]},abiertos={},C=structuredClone(DEF),cortesEd=null,rol=null,miCod=null,EMPS=[],PEDS=[],turno=1,draft={A:0,B:0,C:0},subs=[],HOY=fecha(new Date()),per=7,tabA='hoy',tabE='pedir';
+let draftN={A:[],B:[],C:[]},draftT={A:[],B:[],C:[]},abiertos={},C=structuredClone(DEF),cortesEd=null,rol=null,miCod=null,EMPS=[],PEDS=[],turno=1,draft={A:0,B:0,C:0},subs=[],HOY=fecha(new Date()),per=7,tabA='hoy',tabE='pedir';
 const turnoDe=t=>t<m(C.abre)?-1:C.cortes.findIndex(c=>t<=m(c))+1;
 const tPed=p=>p.createdAt?minDe(p.createdAt.toDate()):minDe(new Date());
 const tuPed=p=>{const n=turnoDe(tPed(p));return n>0?n:n===0?C.cortes.length:1};
@@ -489,8 +493,10 @@ const limpiar=()=>{subs.forEach(u=>u());subs=[]};
 const sumar=l=>{const r={};l.forEach(p=>{r[p.emp]=r[p.emp]||{A:0,B:0,C:0};P.forEach(k=>r[p.emp][k]+=p.it[k]||0)});return r};
 const tot=it=>P.reduce((s,k)=>s+(it[k]||0),0);
 const ct=n=>n===1?'1 colación':n+' colaciones';
-const nomsDe=(p,k)=>((p.nombres||{})[k]||[]).filter(Boolean);
-const txtNoms=(p,k)=>{const a=nomsDe(p,k);return a.length?' ('+a.map(esc).join(', ')+')':''};
+const itemsDe=(p,k)=>{const n=(p.nombres||{})[k]||[],t=(p.notas||{})[k]||[],L=Math.max(n.length,t.length),o=[];for(let i=0;i<L;i++){const a=(n[i]||'').trim(),b=(t[i]||'').trim();if(a||b)o.push({n:a,t:b})}return o};
+const nomsDe=(p,k)=>itemsDe(p,k);
+const txtItem=x=>(x.n||'Sin nombre')+(x.t?' – '+x.t:'');
+const txtNoms=(p,k)=>{const a=itemsDe(p,k);return a.length?' ('+a.map(x=>esc(txtItem(x))).join(', ')+')':''};
 
 function vista(v){['cargando','login','admin','empresa'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('quien').classList.toggle('hide',!(v==='admin'||v==='empresa'))}
 function reloj(){
@@ -607,7 +613,7 @@ $('addEmp').onsubmit=async e=>{e.preventDefault();const n=$('nuevaEmp').value.tr
     $('nuevaEmp').value='';$('nuevaDir').value='';$('nuevaMail').value='';toast(n+' creada · usuario '+cod+' · clave '+c.p+'. Usa "Copiar acceso" para enviárselos.');
   }catch(err){console.error(err);toast(err.code==='auth/email-already-in-use'?'Ese correo ya está usado por otra cuenta':'No se pudo crear: '+(err.code||err.message))}};
 
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.nk)draftN[t.dataset.nk][+t.dataset.ni]=t.value});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.nk)draftN[t.dataset.nk][+t.dataset.ni]=t.value;if(t.dataset.tk)draftT[t.dataset.tk][+t.dataset.ti]=t.value});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id&&/^q[ABC]$/.test(t.id)){draft[t.id[1]]=Math.max(0,Math.min(500,parseInt(t.value)||0));t.value=draft[t.id[1]];resumenDraft();return}
   if(rol!=='admin')return;
@@ -679,7 +685,7 @@ async function excel(id){
   const L=await traer(desde,hasta);if(!L.length){toast('No hay pedidos en ese período');return}
   const det=[],pe={},pd={};
   L.forEach(p=>{const e=EMPS.find(z=>z.cod===p.emp)||{n:p.emp,dir:''},t=tot(p.it),mn=p.menu||{};
-    det.push({Fecha:p.fecha,Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:e.n,'Dirección':e.dir,A:p.it.A||0,'Plato A':mn.A||'',B:p.it.B||0,'Plato B':mn.B||'',C:p.it.C||0,'Plato C':mn.C||'',Total:t,Nombres:P.filter(k=>nomsDe(p,k).length).map(k=>(mn[k]||k)+': '+nomsDe(p,k).join(', ')).join(' | ')});
+    det.push({Fecha:p.fecha,Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:e.n,'Dirección':e.dir,A:p.it.A||0,'Plato A':mn.A||'',B:p.it.B||0,'Plato B':mn.B||'',C:p.it.C||0,'Plato C':mn.C||'',Total:t,'Nombres y notas':P.filter(k=>itemsDe(p,k).length).map(k=>(mn[k]||k)+': '+itemsDe(p,k).map(txtItem).join(', ')).join(' | ')});
     const x=pe[e.n]=pe[e.n]||{Empresa:e.n,d:new Set(),A:0,B:0,C:0,T:0};x.d.add(p.fecha);P.forEach(k=>x[k]+=p.it[k]||0);x.T+=t;
     const y=pd[p.fecha]=pd[p.fecha]||{Fecha:p.fecha,A:0,B:0,C:0,Total:0};P.forEach(k=>y[k]+=p.it[k]||0);y.Total+=t});
   const wb=XLSX.utils.book_new(),add=(rows,n,w)=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,ws,n)};
@@ -695,15 +701,16 @@ $('imprimir').onclick=()=>{
   const list=PEDS.filter(p=>turno===0||tuPed(p)===turno),r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
   if(!emps.length){toast('No hay pedidos en este turno para imprimir');return}
   emps.forEach(e=>P.forEach(k=>T[k]+=r[e.cod][k]));
-  const NM={};list.forEach(p=>P.forEach(k=>{const a=nomsDe(p,k);if(a.length)((NM[p.emp]=NM[p.emp]||{})[k]=(NM[p.emp]||{})[k]||[]).push(...a)}));
+  const NM={};list.forEach(p=>P.forEach(k=>{const a=itemsDe(p,k);if(a.length)((NM[p.emp]=NM[p.emp]||{})[k]=(NM[p.emp]||{})[k]||[]).push(...a)}));
   const ahora=new Date(),tTxt=turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')';
   const cab=`<h1>Gastro Service · Comanda</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · impresa ${hm(minDe(ahora))}</div>`;
   let empAct='';const lineaN=(k,n)=>{const a=(NM[empAct]||{})[k]||[],sin=n-a.length;
-    return `<div class="plt"><div class="pq"><span class="chk"></span><b>${n} × ${esc(C.menu[k])}</b></div>${a.length?`<ol class="lst">${a.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:''}${a.length&&sin>0?`<div class="noms">+ ${sin} sin nombre</div>`:''}</div>`};
-  const linea=(k,n)=>{const a=(NM[empAct]||{})[k]||[];return `<div><span class="chk"></span>${n} × ${esc(C.menu[k])}${a.length?`<div class="noms">${a.map(esc).join(' · ')}</div>`:''}</div>`};
+    return `<div class="plt"><div class="pq"><span class="chk"></span><b>${n} × ${esc(C.menu[k])}</b></div>${a.length?`<ol class="lst">${a.map(v=>`<li>${esc(v.n||'Sin nombre')}${v.t?` <span class="nota">– ${esc(v.t)}</span>`:''}</li>`).join('')}</ol>`:''}${a.length&&sin>0?`<div class="noms">+ ${sin} sin nombre ni nota</div>`:''}</div>`};
+  const linea=(k,n)=>{const a=(NM[empAct]||{})[k]||[];return `<div><span class="chk"></span>${n} × ${esc(C.menu[k])}${a.length?`<div class="noms">${a.map(v=>esc(txtItem(v))).join(' · ')}</div>`:''}</div>`};
   let h='';
   if(tipo==='resumen'){
-    const prod=`<div><b>Producción total: ${ct(tot(T))}</b></div><div class="prod">${P.map(k=>`<div>${esc(C.menu[k])}: ${T[k]}</div>`).join('')}</div>`;
+    const NT={A:0,B:0,C:0};Object.values(NM).forEach(o=>P.forEach(k=>(o[k]||[]).forEach(v=>{if(v.t)NT[k]++})));
+    const prod=`<div><b>Producción total: ${ct(tot(T))}</b></div><div class="prod">${P.map(k=>`<div>${esc(C.menu[k])}: ${T[k]}${NT[k]?` <small>(${NT[k]} con nota)</small>`:''}</div>`).join('')}</div>`;
     const cuerpo=emps.map((e,i)=>{const x=r[e.cod];empAct=e.cod;
       return `<div class="emp bloque"><div class="encab"><b>${i+1}. ${esc(e.n)}</b><span>${esc(e.dir)}</span></div>${P.filter(k=>x[k]).map(k=>lineaN(k,x[k])).join('')}<div class="totE">Total ${esc(e.n)}: ${ct(tot(x))}</div></div>`}).join('');
     h=`<div class="cm">${cab}${prod}${cuerpo}<div class="totG">TOTAL GENERAL: ${ct(tot(T))} · ${P.map(k=>T[k]+' '+esc(C.menu[k])).join(' · ')}</div></div>`;
@@ -720,23 +727,23 @@ $('imprimir').onclick=()=>{
 const TE=[['pedir','Pedir hoy'],['mios','Mis pedidos'],['cuenta','Mi cuenta']];
 function irE(k){tabE=k;TE.forEach(([x])=>$('e-'+x).classList.toggle('hide',x!==k));$('barraPedido').classList.toggle('hide',k!=='pedir');tabs('eTabs',TE,k,irE);if(k==='mios')misPedidos();scrollTo(0,0)}
 function iniciarEmpresa(){
-  vista('empresa');draft={A:0,B:0,C:0};draftN={A:[],B:[],C:[]};abiertos={};irE('pedir');
+  vista('empresa');draft={A:0,B:0,C:0};draftN={A:[],B:[],C:[]};draftT={A:[],B:[],C:[]};abiertos={};irE('pedir');
   escucharConfig(pintarEmpresa);
   subs.push(onSnapshot(query(collection(db,'pedidos'),where('uid','==',auth.currentUser.uid),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));pintarMios()}));
 }
 function pintarEmpresa(){
   $('platos').innerHTML=P.map(k=>`<div class="plato ${draft[k]?'on':''}" style="--c:${COL[k]}"><div class="top"><span class="letra" style="--c:${COL[k]}">${k}</span><span class="nom">${esc(C.menu[k])}</span></div>
     <div class="step"><button data-st="${k}" data-d="-1" aria-label="Una menos de ${k}">−</button><input id="q${k}" type="number" min="0" max="500" inputmode="numeric" value="${draft[k]}" aria-label="Cantidad de ${esc(C.menu[k])}"><button data-st="${k}" data-d="1" aria-label="Una más de ${k}">+</button></div>
-    <button type="button" class="link" data-nom="${k}" ${draft[k]?'':'hidden'}>${abiertos[k]?'Ocultar nombres':'Agregar nombres (opcional)'}</button>
+    <button type="button" class="link" data-nom="${k}" ${draft[k]?'':'hidden'}>${abiertos[k]?'Ocultar nombres y notas':'Agregar nombres y notas (opcional)'}</button>
     <div class="nombres ${abiertos[k]&&draft[k]?'':'hide'}" id="nom${k}"></div></div>`).join('');
   P.forEach(pintarNombres);resumenDraft();pintarMios();
 }
 function pintarNombres(k){const box=$('nom'+k);if(!box)return;const n=draft[k];
-  draftN[k]=Array.from({length:n},(_,i)=>draftN[k][i]||'');
-  const bt=document.querySelector(`[data-nom="${k}"]`);if(bt){bt.hidden=!n;bt.textContent=abiertos[k]?'Ocultar nombres':'Agregar nombres (opcional)'}
+  draftN[k]=Array.from({length:n},(_,i)=>draftN[k][i]||'');draftT[k]=Array.from({length:n},(_,i)=>draftT[k][i]||'');
+  const bt=document.querySelector(`[data-nom="${k}"]`);if(bt){bt.hidden=!n;bt.textContent=abiertos[k]?'Ocultar nombres y notas':'Agregar nombres y notas (opcional)'}
   box.classList.toggle('hide',!(abiertos[k]&&n));
   if(!(abiertos[k]&&n)){box.innerHTML='';return}
-  box.innerHTML=`<p class="note" style="margin:0 0 6px">Opcional: escriban para quién es cada colación. Pueden dejar casillas en blanco.</p>`+draftN[k].map((v,i)=>`<input data-nk="${k}" data-ni="${i}" value="${esc(v)}" placeholder="Colación ${i+1} · nombre (opcional)" maxlength="60" aria-label="Nombre para la colación ${i+1} de ${esc(C.menu[k])}">`).join('')}
+  box.innerHTML=`<p class="note" style="margin:0 0 6px">Opcional: para quién es cada colación y si lleva alguna indicación (ej. sin arveja, sin salsa, arroz blanco). Pueden dejar casillas en blanco.</p>`+draftN[k].map((v,i)=>`<div class="fila"><span class="nro">${i+1}</span><input data-nk="${k}" data-ni="${i}" value="${esc(v)}" placeholder="Nombre" maxlength="60" aria-label="Nombre para la colación ${i+1} de ${esc(C.menu[k])}"><input data-tk="${k}" data-ti="${i}" value="${esc(draftT[k][i])}" placeholder="Nota (ej. sin arveja)" maxlength="80" aria-label="Nota para la colación ${i+1} de ${esc(C.menu[k])}"></div>`).join('')}
 function resumenDraft(){const n=tot(draft);P.forEach(k=>{if((draftN[k]||[]).length!==draft[k])pintarNombres(k)});
   P.forEach((k,i)=>$('platos').children[i]?.classList.toggle('on',draft[k]>0));
   $('totPedido').textContent=ct(n);
@@ -748,10 +755,11 @@ function pintarMios(){
 $('enviar').onclick=async()=>{const it={...draft};if(!tot(it)){toast('Marca al menos una colación');return}
   const tu=turnoDe(minDe(new Date()));if(tu<1){toast(tu===-1?'Todavía no abren los pedidos':'Los pedidos de hoy ya cerraron');return}
   $('enviar').disabled=true;
-  const nombres={};P.forEach(k=>{const a=(draftN[k]||[]).slice(0,it[k]).map(x=>x.trim().slice(0,60));if(a.some(Boolean))nombres[k]=a});
-  const doc0={emp:miCod,uid:auth.currentUser.uid,fecha:HOY,tu,it,menu:C.menu,createdAt:serverTimestamp()};if(Object.keys(nombres).length)doc0.nombres=nombres;
+  const nombres={},notas={};P.forEach(k=>{const a=(draftN[k]||[]).slice(0,it[k]).map(x=>x.trim().slice(0,60));if(a.some(Boolean))nombres[k]=a;
+    const b=(draftT[k]||[]).slice(0,it[k]).map(x=>x.trim().slice(0,80));if(b.some(Boolean))notas[k]=b});
+  const doc0={emp:miCod,uid:auth.currentUser.uid,fecha:HOY,tu,it,menu:C.menu,createdAt:serverTimestamp()};if(Object.keys(nombres).length)doc0.nombres=nombres;if(Object.keys(notas).length)doc0.notas=notas;
   try{await addDoc(collection(db,'pedidos'),doc0);
-    draft={A:0,B:0,C:0};draftN={A:[],B:[],C:[]};abiertos={};pintarEmpresa();
+    draft={A:0,B:0,C:0};draftN={A:[],B:[],C:[]};draftT={A:[],B:[],C:[]};abiertos={};pintarEmpresa();
     const ok=$('eOk');ok.textContent='¡Pedido recibido! '+ct(tot(it))+' para el reparto '+tu+'. Si necesitan más, pueden enviar otro pedido.';ok.classList.remove('hide');setTimeout(()=>ok.classList.add('hide'),12000);
   }catch(err){console.error(err);toast('No se pudo enviar: '+(err.code||err.message))}finally{reloj()}};
 async function misPedidos(){
