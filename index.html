@@ -243,6 +243,9 @@ td small{display:block;color:var(--mute);font-size:13px}
 td.z{color:#d4c2a6}
 td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--pl)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.avisoBar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--ln);border-left:6px solid var(--t);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}
+.avisoBar.on{border-left-color:var(--v)}
+.nuevo{animation:nuevo 2.5s ease-out}@keyframes nuevo{0%{background:#f3e3bd}100%{background:transparent}}
 .vivo{list-style:none;margin:10px 0 0;padding:0;max-height:520px;overflow:auto}
 .vivo li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
 .vivo time{font-weight:800;font-variant-numeric:tabular-nums}
@@ -289,6 +292,10 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
     <div class="titulo">
       <div><p class="note" id="hoyFecha" style="margin:0"></p><h2 id="kTitle">Qué preparar</h2></div>
       <div class="turnos" id="turnos" role="group" aria-label="Turno"></div>
+    </div>
+    <div class="avisoBar" id="avisoBar">
+      <span id="avisoTxt">Activa los avisos para que suene y te llegue una notificación con cada pedido nuevo.</span>
+      <button class="pri chico" id="avisos">Activar avisos de pedidos</button>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="dos">
@@ -564,7 +571,11 @@ function iniciarAdmin(){
   $('pubWsp').value=PUB.wsp||'';$('pubMail').value=PUB.mail||'';
   escucharConfig(()=>{pintarHoy();if(tabA==='menu'){cortesEd=null;pintarMenu()}});
   subs.push(onSnapshot(collection(db,'empresas'),s=>{EMPS=s.docs.map(x=>x.data()).sort((a,b)=>(a.orden??0)-(b.orden??0));pintarHoy();pintarEmps()}));
-  subs.push(onSnapshot(query(collection(db,'pedidos'),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));pintarHoy()}));
+  let primero=true;
+  subs.push(onSnapshot(query(collection(db,'pedidos'),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));
+    if(!primero)s.docChanges().forEach(ch=>{if(ch.type==='added'&&!ch.doc.metadata.hasPendingWrites)avisar({id:ch.doc.id,...ch.doc.data({serverTimestamps:'estimate'})})});
+    primero=false;pintarHoy()}));
+  estadoAvisos();
 }
 function pintarHoy(){
   if(rol!=='admin')return;
@@ -694,6 +705,29 @@ async function excel(id){
   add(det,'Detalle',[12,8,7,28,26,6,26,6,26,6,26,8,60]);
   XLSX.writeFile(wb,'Gastro Service '+nombre+'.xlsx');
 }
+
+// ---------- Avisos de pedidos nuevos ----------
+let audio=null,sinLeer=0;
+const puedeNotif='Notification' in window;
+function estadoAvisos(){const on=puedeNotif&&Notification.permission==='granted';
+  $('avisoBar').classList.toggle('on',on);
+  if(!puedeNotif){$('avisoTxt').textContent='Este navegador no permite notificaciones; igual sonará un aviso mientras la app esté abierta.';$('avisos').textContent='Activar sonido'}
+  else if(Notification.permission==='denied'){$('avisoTxt').textContent='Las notificaciones están bloqueadas en este navegador. Actívalas en la configuración del sitio (ícono del candado).';$('avisos').textContent='Activar sonido'}
+  else if(on){$('avisoTxt').textContent='Avisos activados: sonará y llegará una notificación con cada pedido nuevo mientras la app esté abierta.';$('avisos').textContent=audio?'Probar aviso':'Activar sonido'}}
+function sonar(){try{if(!audio)return;const t=audio.currentTime;[0,0.18].forEach((d,i)=>{const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=i?1046:784;
+  g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.35,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.35);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+0.4)})}catch(e){}}
+async function notificar(titulo,cuerpo,tag){if(!puedeNotif||Notification.permission!=='granted')return;
+  try{const r=await navigator.serviceWorker?.ready;if(r)r.showNotification(titulo,{body:cuerpo,icon:'icono-192.png',badge:'icono-192.png',tag,vibrate:[200,100,200]});else new Notification(titulo,{body:cuerpo,icon:'icono-192.png',tag})}catch(e){try{new Notification(titulo,{body:cuerpo})}catch(_){}}}
+function avisar(p){const n=tot(p.it),e=nomEmp(p.emp),tu=tuPed(p),cuerpo=e+': '+ct(n)+' · turno '+tu+(P.filter(k=>p.it[k]).length?' ('+P.filter(k=>p.it[k]).map(k=>p.it[k]+' '+C.menu[k]).join(', ')+')':'');
+  sonar();notificar('Nuevo pedido · Gastro Service',cuerpo,'pedido-'+p.id);toast('Nuevo pedido: '+cuerpo);
+  if(document.hidden){sinLeer++;document.title='('+sinLeer+') Gastro Service'}
+  setTimeout(()=>$('log').firstElementChild?.classList.add('nuevo'),50)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){sinLeer=0;document.title='Gastro Service · Pedidos de colaciones'}});
+$('avisos').onclick=async()=>{
+  try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)()}await audio.resume()}catch(e){}
+  if(puedeNotif&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+  estadoAvisos();sonar();if(puedeNotif&&Notification.permission==='granted')notificar('Avisos activados','Así te llegará cada pedido nuevo de las empresas.','prueba');
+};
 
 // ---------- Comanda para imprimir ----------
 $('imprimir').onclick=()=>{
