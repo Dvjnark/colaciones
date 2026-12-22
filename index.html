@@ -516,7 +516,10 @@ function reloj(){
   const txt=tu>0?'Recibiendo pedidos · turno '+tu+' hasta las '+C.cortes[tu-1]:tu===-1?'Los pedidos abren a las '+C.abre:'Pedidos cerrados por hoy';
   const e=$('eEstado');e.className='pill '+(tu>0?tc(tu):'t0');e.textContent=txt;
   $('eTurno').textContent=tu>0?'Lo que envíen ahora llega en el reparto '+tu+'.':'';
-  $('enviar').disabled=tu<1||!tot(draft);
+  const bt=$('enviar'),n=tot(draft);
+  if(tu<1){bt.disabled=true;bt.textContent=tu===-1?'Abre a las '+C.abre:'Pedidos cerrados';
+    $('detPedido').textContent=tu===-1?'Los pedidos de hoy se abren a las '+C.abre+'.':'Hoy se recibieron pedidos hasta las '+C.cortes[C.cortes.length-1]+'. Mañana se abren a las '+C.abre+'.'}
+  else{bt.textContent='Enviar pedido';bt.disabled=!n;if(!n)$('detPedido').textContent='Marca las cantidades arriba'}
   $('hoyFecha').textContent=fL.format(now)+' · '+txt;
 }
 
