@@ -61,6 +61,15 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .emp{border-top:2px dashed #000;padding-top:6px;margin-top:8px}
   .cm .emp b{font-size:15px}
   .cm .big{font-size:22px;font-weight:bold}
+  .cm .bloque{break-inside:avoid-page;page-break-inside:auto;border-top:2px solid #000;padding-top:8px;margin-top:12px}
+  .cm .encab{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:4px}
+  .cm .encab b{font-size:16px}.cm .encab span{font-size:12px}
+  .cm .plt{margin:6px 0 6px 4px}
+  .cm .lst{columns:3;column-gap:18px;margin:4px 0 0 22px;padding:0;font-size:12px}
+  .cm .lst li{break-inside:avoid;padding:1px 0}
+  .cm .totE{font-weight:bold;text-align:right;border-top:1px dashed #000;margin-top:6px;padding-top:4px}
+  .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
+  .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
   .cm .noms{font-size:11px;margin:1px 0 4px 18px}
   .cm .chk{display:inline-block;width:12px;height:12px;border:1.5px solid #000;margin-right:6px;vertical-align:-2px}
   .tk{font-size:12px}.tk .cm h1{font-size:17px}.tk .cm .big{font-size:18px}
@@ -689,18 +698,15 @@ $('imprimir').onclick=()=>{
   const NM={};list.forEach(p=>P.forEach(k=>{const a=nomsDe(p,k);if(a.length)((NM[p.emp]=NM[p.emp]||{})[k]=(NM[p.emp]||{})[k]||[]).push(...a)}));
   const ahora=new Date(),tTxt=turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')';
   const cab=`<h1>Gastro Service · Comanda</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · impresa ${hm(minDe(ahora))}</div>`;
-  let empAct='';const linea=(k,n)=>{const a=(NM[empAct]||{})[k]||[];return `<div><span class="chk"></span>${n} × ${esc(C.menu[k])}${a.length?`<div class="noms">${a.map(esc).join(' · ')}</div>`:''}</div>`};
+  let empAct='';const lineaN=(k,n)=>{const a=(NM[empAct]||{})[k]||[],sin=n-a.length;
+    return `<div class="plt"><div class="pq"><span class="chk"></span><b>${n} × ${esc(C.menu[k])}</b></div>${a.length?`<ol class="lst">${a.map(v=>`<li>${esc(v)}</li>`).join('')}</ol>`:''}${a.length&&sin>0?`<div class="noms">+ ${sin} sin nombre</div>`:''}</div>`};
+  const linea=(k,n)=>{const a=(NM[empAct]||{})[k]||[];return `<div><span class="chk"></span>${n} × ${esc(C.menu[k])}${a.length?`<div class="noms">${a.map(esc).join(' · ')}</div>`:''}</div>`};
   let h='';
   if(tipo==='resumen'){
     const prod=`<div><b>Producción total: ${ct(tot(T))}</b></div><div class="prod">${P.map(k=>`<div>${esc(C.menu[k])}: ${T[k]}</div>`).join('')}</div>`;
-    const cuerpo=formato==='ticket'
-      ? emps.map((e,i)=>{const x=r[e.cod];empAct=e.cod;return `<div class="emp"><b>${i+1}. ${esc(e.n)}</b><br><small>${esc(e.dir)}</small>${P.filter(k=>x[k]).map(k=>linea(k,x[k])).join('')}<div><b>Total: ${ct(tot(x))}</b></div></div>`}).join('')
-      : `<table><thead><tr><th>#</th><th style="text-align:left">Empresa</th>${P.map(k=>`<th>${esc(C.menu[k])}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-        ${emps.map((e,i)=>{const x=r[e.cod];return `<tr><td>${i+1}</td><td style="text-align:left"><b>${esc(e.n)}</b><br><small>${esc(e.dir)}</small></td>${P.map(k=>`<td class="big">${x[k]||'–'}</td>`).join('')}<td class="big">${tot(x)}</td></tr>`}).join('')}
-        <tr class="tot"><td></td><td style="text-align:left">Total</td>${P.map(k=>`<td>${T[k]}</td>`).join('')}<td>${tot(T)}</td></tr></tbody></table>`;
-    const conN=emps.filter(e=>NM[e.cod]);
-    const listaN=formato==='ticket'||!conN.length?'':`<div style="margin-top:12px"><b>Nombres indicados por las empresas</b>${conN.map(e=>`<div class="emp"><b>${esc(e.n)}</b>${P.filter(k=>NM[e.cod][k]).map(k=>`<div class="noms" style="margin-left:0"><b>${esc(C.menu[k])}:</b> ${NM[e.cod][k].map(esc).join(' · ')}</div>`).join('')}</div>`).join('')}</div>`;
-    h=`<div class="cm">${cab}${prod}${cuerpo}${listaN}</div>`;
+    const cuerpo=emps.map((e,i)=>{const x=r[e.cod];empAct=e.cod;
+      return `<div class="emp bloque"><div class="encab"><b>${i+1}. ${esc(e.n)}</b><span>${esc(e.dir)}</span></div>${P.filter(k=>x[k]).map(k=>lineaN(k,x[k])).join('')}<div class="totE">Total ${esc(e.n)}: ${ct(tot(x))}</div></div>`}).join('');
+    h=`<div class="cm">${cab}${prod}${cuerpo}<div class="totG">TOTAL GENERAL: ${ct(tot(T))} · ${P.map(k=>T[k]+' '+esc(C.menu[k])).join(' · ')}</div></div>`;
   }else{
     h=`<div class="cm salto">${cab}<div><b>Producción total: ${tot(T)}</b></div><div class="prod">${P.map(k=>`<div>${k} · ${esc(C.menu[k])}: ${T[k]}</div>`).join('')}</div>${emps.map((e,i)=>`<div>${i+1}. ${esc(e.n)}: ${tot(r[e.cod])}</div>`).join('')}</div>`+
       emps.map((e,i)=>{const x=r[e.cod];empAct=e.cod;return `<div class="cm salto"><div class="sub">Gastro Service · ${esc(tTxt)} · reparto n.º ${i+1} de ${emps.length}</div><div class="big">${esc(e.n)}</div><div>${esc(e.dir)}</div><div class="emp">${P.filter(k=>x[k]).map(k=>linea(k,x[k])).join('')}<div style="margin-top:6px"><b>Total: ${ct(tot(x))}</b></div></div></div>`}).join('');
