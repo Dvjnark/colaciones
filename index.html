@@ -127,20 +127,43 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 <style>
 header{background:#000;color:#fbf4e8;position:sticky;top:0;z-index:5}
 header .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}
+header h1{margin-right:auto}
 header h1{font:800 19px/1.05 Montserrat,sans-serif;display:flex;align-items:center;gap:12px;letter-spacing:.02em}
 header h1 .tg{display:block;font:700 10.5px Montserrat,sans-serif;color:var(--g2);letter-spacing:.14em;margin-top:3px}
 header h1 small{font:600 14px "Nunito Sans",sans-serif;opacity:.7}
 #quien{display:flex;gap:10px;align-items:center}
 #quienN{font-size:14px;color:#e6d3b8;text-align:right;line-height:1.2}
 #salir{background:transparent;color:#fbf4e8;border-color:#6b5144}
-@media(max-width:640px){header h1 small{display:none}header h1{font-size:16px}#quienN{display:none}}
-nav.tabs{background:var(--card);border-bottom:1px solid var(--ln);position:sticky;top:60px;z-index:4}
-nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px}
-nav.tabs button{border:0;background:transparent;border-radius:999px;white-space:nowrap;display:flex;gap:8px;align-items:center;color:var(--mute)}
+@media(max-width:640px){header h1 small{display:none}header h1 .tg{display:none}header h1{font-size:16px}#quienN{display:none}}
+nav.tabs{background:var(--card)}
+nav.tabs .wrap{display:flex;flex-direction:column;gap:4px;padding:16px 12px;max-width:none}
+nav.tabs button{border:0;background:transparent;border-radius:12px;white-space:nowrap;display:flex;gap:12px;align-items:center;justify-content:flex-start;width:100%;color:var(--mute);min-height:48px;font-size:16px}
+nav.tabs button:hover{background:var(--pl)}
+.navTop{display:none}
+.menuBtn{display:none;background:transparent;border:1.5px solid #4a4a4a;color:#fff;min-height:42px;width:46px;padding:0;align-items:center;justify-content:center;flex:none}
+.menuBtn svg{width:24px;height:24px}
+#velo{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:59;display:none}
+#velo.on{display:block}
+/* Computador: menú fijo a la izquierda */
+@media(min-width:900px){
+  #admin:not(.hide),#empresa:not(.hide){display:grid;grid-template-columns:250px minmax(0,1fr);align-items:start}
+  #admin>nav.tabs,#empresa>nav.tabs{grid-column:1;grid-row:1/span 30;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;border-right:1px solid var(--ln)}
+  #admin>*:not(nav),#empresa>*:not(nav){grid-column:2}
+}
+/* Teléfono: menú lateral que se abre desde la izquierda */
+@media(max-width:899px){
+  .menuBtn{display:flex}
+  nav.tabs{position:fixed;top:0;left:0;bottom:0;width:min(82vw,300px);z-index:60;transform:translateX(-105%);transition:transform .25s ease;box-shadow:0 0 40px rgba(0,0,0,.25);overflow-y:auto}
+  nav.tabs.abierto{transform:none}
+  .navTop{display:flex;align-items:center;justify-content:space-between;background:#000;color:#fff;padding:14px 14px 14px 18px;font:800 16px Montserrat,sans-serif;letter-spacing:.04em}
+  .navTop button{background:transparent;border:0;color:#fff;font-size:30px;min-height:40px;width:auto!important;padding:0 8px;justify-content:center!important}
+  nav.tabs button{min-height:54px;font-size:17px}
+}
 nav.tabs button[aria-current=page]{background:var(--ink);color:var(--g2)}
 nav.tabs svg{width:20px;height:20px;flex:none}
 </style>
 <header><div class="wrap">
+  <button class="menuBtn hide" id="menuBtn" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <h1><img src="marca-96.png" alt="" width="42" height="42" style="border-radius:50%"><span>GASTRO SERVICE<span class="tg">ALIMENTACIÓN COLECTIVA</span></span></h1>
   <div id="quien" class="hide"><span id="quienN"></span><button id="salir" class="chico">Salir</button></div>
 </div></header>
@@ -286,7 +309,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 .xls b{font-size:17px}
 </style>
 <main id="admin" class="hide">
-  <nav class="tabs" aria-label="Secciones"><div class="wrap" id="aTabs"></div></nav>
+  <nav class="tabs" id="aNav" aria-label="Secciones"><div class="navTop">MENÚ<button type="button" data-cerrar aria-label="Cerrar menú">×</button></div><div class="wrap" id="aTabs"></div></nav>
 
   <section class="vista" id="a-hoy"><div class="wrap">
     <div class="titulo">
@@ -418,7 +441,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 .plato .link{justify-self:start}
 </style>
 <main id="empresa" class="hide">
-  <nav class="tabs" aria-label="Secciones"><div class="wrap" id="eTabs"></div></nav>
+  <nav class="tabs" id="eNav" aria-label="Secciones"><div class="navTop">MENÚ<button type="button" data-cerrar aria-label="Cerrar menú">×</button></div><div class="wrap" id="eTabs"></div></nav>
   <div class="saludo"><div class="wrap">
     <h2 id="eTitle">Hola</h2>
     <div class="estado"><span id="eEstado" class="pill t0">—</span><span class="note" id="eTurno"></span></div>
@@ -454,6 +477,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
   </div></div>
 </main>
 
+<div id="velo"></div>
 <div id="comanda"></div>
 <style id="cmPagina"></style>
 <div id="toast" role="status" style="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;max-width:92vw;box-shadow:var(--sh)"></div>
@@ -505,7 +529,7 @@ const nomsDe=(p,k)=>itemsDe(p,k);
 const txtItem=x=>(x.n||'Sin nombre')+(x.t?' – '+x.t:'');
 const txtNoms=(p,k)=>{const a=itemsDe(p,k);return a.length?' ('+a.map(x=>esc(txtItem(x))).join(', ')+')':''};
 
-function vista(v){['cargando','login','admin','empresa'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('quien').classList.toggle('hide',!(v==='admin'||v==='empresa'))}
+function vista(v){['cargando','login','admin','empresa'].forEach(x=>$(x).classList.toggle('hide',x!==v));$('menuBtn').classList.toggle('hide',!(v==='admin'||v==='empresa'));if(typeof menu==='function')menu(false);$('quien').classList.toggle('hide',!(v==='admin'||v==='empresa'))}
 function reloj(){
   const now=new Date(),t=minDe(now),tu=turnoDe(t);
   if(fecha(now)!==HOY)location.reload();
@@ -560,8 +584,15 @@ onAuthStateChanged(auth,async u=>{
   }catch(err){console.error(err);toast('No se pudo cargar: '+(err.code||err.message));signOut(auth)}
 });
 function escucharConfig(cb){subs.push(onSnapshot(doc(db,'config','general'),s=>{if(s.exists())C={...DEF,...s.data()};else if(rol==='admin')setDoc(doc(db,'config','general'),DEF);cb()}))}
+function navAct(){return !$('admin').classList.contains('hide')?$('aNav'):!$('empresa').classList.contains('hide')?$('eNav'):null}
+function menu(abrir){const n=navAct();document.querySelectorAll('nav.tabs').forEach(x=>x.classList.remove('abierto'));
+  if(n&&abrir)n.classList.add('abierto');$('velo').classList.toggle('on',!!(n&&abrir));$('menuBtn').setAttribute('aria-expanded',!!(n&&abrir))}
+$('menuBtn').onclick=()=>menu(!navAct()?.classList.contains('abierto'));
+$('velo').onclick=()=>menu(false);
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>menu(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 function tabs(id,lista,act,fn){$(id).innerHTML=lista.map(([k,t])=>`<button data-tab="${k}" ${k===act?'aria-current="page"':''}>${svg(k)}${t}</button>`).join('');
-  $(id).onclick=e=>{const b=e.target.closest('[data-tab]');if(b)fn(b.dataset.tab)}}
+  $(id).onclick=e=>{const b=e.target.closest('[data-tab]');if(b){fn(b.dataset.tab);menu(false)}}}
 
 // ---------- Administración ----------
 const TA=[['hoy','Hoy'],['menu','Menú y horarios'],['emp','Empresas'],['rep','Reportes']];
