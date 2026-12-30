@@ -72,6 +72,17 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
   .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
   .cm .nota{font-style:italic;font-weight:bold}
+  .tkt{font-family:"Courier New",Courier,monospace;font-size:13px}
+  .tkt .tlogo{display:block;width:62mm;max-width:100%;margin:0 auto 8px}
+  .tkt .ttl{font:bold 24px "Courier New",monospace;margin:8px 0 12px}
+  .tkt .tdat{margin-bottom:12px;line-height:1.45}
+  .tkt .tit{width:100%;border-collapse:collapse}
+  .tkt .tit td{border:0;padding:2px 2px;text-align:left;vertical-align:top}
+  .tkt .tit td.q{width:7mm}.tkt .tit td.m{text-align:right;white-space:nowrap}
+  .tkt .tit small{font-size:11px}
+  .tkt .tit tr.st td{padding-bottom:10px}.tkt .tit tr.sp td{padding-top:6px}
+  .tkt .tit tr.tt td{font-size:18px;font-weight:bold;padding-top:12px}
+  .tkt .tpie{text-align:center;margin-top:18px;font-size:12px;line-height:1.5}
   .cm .mlin{font-size:16px;padding:4px 0;border-bottom:1px dashed #000}.cm .mlin .pr{float:right}
   .cm .mesaG{font-size:30px;font-weight:bold;border:3px solid #000;text-align:center;padding:4px;margin:4px 0}
   .cm table.rep td{height:46px}
@@ -1048,13 +1059,22 @@ function pintarMLog(){if(rol!=='admin'||!$('mLog'))return;
   $('mLog').innerHTML=CMS.slice(0,30).map(c=>`<li><span class="pill ${c.impreso?'t2':'t1'}">${hTs(c.createdAt)}</span><div><b>Mesa ${esc(c.mesa)}</b> · ${c.tipo==='cuenta'?(c.titulo||'Cuenta')+' '+plata(c.total):'Cocina'+(c.ronda>1?' (adicional)':'')+': '+esc(c.items.map(x=>x.c+' × '+x.nom+(x.nota?' – '+x.nota:'')).join(', '))}<br><small class="note">${c.impreso?'Impresa '+hTs(c.impreso):'Sin imprimir'} · ${esc(c.garzon||'')}</small></div><button class="chico" data-impm="${c.id}">${c.impreso?'Reimprimir':'Imprimir'}</button></li>`).join('')||'<li class="note" style="display:block">Todavía no hay pedidos de mesas hoy.</li>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-impm]');if(b)imprimirMesa(b.dataset.impm,false)});
 
-function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return;
+async function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return;
   const ahora=new Date();let h;
   if(c.tipo==='cuenta'){
-    h=`<div class="cm"><h1>Gastro Service</h1><div class="sub">${esc(fL.format(ahora))} · ${hm(minDe(ahora))}</div><div class="mesaG">${esc((c.titulo||"Cuenta").toUpperCase())} · MESA ${esc(c.mesa)}</div>
-      <div class="sub">Atendió: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
-      ${c.items.map(x=>`<div class="mlin">${x.c} × ${esc(x.nom)}<span class="pr">${x.emp?'$0':plata(x.c*x.pu)}</span>${x.emp?`<div class="sub" style="margin:0">Colación de ${esc(x.empN)} (no se cobra aquí)</div>`:''}</div>`).join('')}
-      <div class="totG">TOTAL: ${plata(c.total)}</div><div class="sub" style="margin-top:8px">Documento sin validez tributaria</div></div>`;
+    const f=c.createdAt&&c.createdAt.toDate?c.createdAt.toDate():ahora,dd=n=>String(n).padStart(2,'0');
+    const fTxt=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(f).replace(',','');
+    const idT='#'+String(parseInt(c.id.replace(/[^a-z0-9]/gi,'').slice(0,6),36)%10000).padStart(4,'0');
+    const sub=c.items.reduce((a,x)=>a+(x.emp?0:x.c*x.pu),0),prop=Math.round(sub*0.1);
+    h=`<div class="cm tkt"><img src="logo-ticket.png" class="tlogo" alt="Gastro Service">
+      <div class="ttl">${esc((c.titulo||'Cuenta').toUpperCase())}</div>
+      <div class="tdat">Mesa: ${esc(c.mesa)}<br>Personas: ${c.personas||1}<br>Atendió: ${esc(c.garzon||'')}${c.cliente?'<br>Cliente: '+esc(c.cliente):''}<br>ID: ${idT}<br>Fecha: ${fTxt}</div>
+      <table class="tit">${c.items.map(x=>`<tr><td class="q">${x.c}</td><td>${esc(x.nom)}${x.emp?`<br><small>Colación ${esc(x.empN||'')}</small>`:''}</td><td class="m">${x.emp?'$0':plata(x.c*x.pu)}</td></tr>`).join('')}
+        <tr class="st"><td></td><td>Subtotal</td><td class="m">${plata(sub)}</td></tr>
+        <tr class="sp"><td></td><td>PROPINA SUGERIDA (10%)</td><td class="m">${plata(prop)}</td></tr>
+        <tr><td></td><td>Subtotal</td><td class="m">${plata(sub+prop)}</td></tr>
+        <tr class="tt"><td></td><td>Total</td><td class="m">${plata(sub+prop)}</td></tr></table>
+      <div class="tpie">COMPROBANTE NO VÁLIDO COMO BOLETA<br>Gastro Service · Alimentación colectiva</div></div>`;
   }else{
     h=`<div class="cm"><div class="sub">Gastro Service · comanda de cocina · ${hm(minDe(tsMs(c.createdAt)?new Date(tsMs(c.createdAt)):ahora))}</div><div class="mesaG">MESA ${esc(c.mesa)}${c.ronda>1?' · ADICIONAL':''}</div>
       <div class="sub">Garzón/a: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
@@ -1063,6 +1083,7 @@ function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return;
   }
   $('comanda').className='tk';$('comanda').innerHTML=h;
   $('cmPagina').textContent='@media print{@page{size:80mm auto;margin:3mm}#comanda{width:74mm}}';
+  const imgs=[...$('comanda').querySelectorAll('img')];await Promise.all(imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,2500)})));
   setTimeout(async()=>{window.print();if(!c.impreso)try{await updateDoc(doc(db,'comandasMesa',id),{impreso:serverTimestamp(),impresoPor:(auth.currentUser.email||'').split('@')[0]})}catch(e){console.error(e)}},50);
 }
 
@@ -1173,6 +1194,7 @@ function pintarMesero(){const b=$('meseroBox');if(!b)return;const m=MESEROS[0];
     try{const c=await crearCuenta('MESAS','');const w=writeBatch(db);MESEROS.forEach(x=>w.delete(doc(db,'meseros',x.uid)));w.set(doc(db,'meseros',c.uid),{cod:'MESAS',p:c.p});w.set(doc(db,'login','MESAS'),{email:c.email,real:false});await w.commit();toast('Cuenta lista · usuario MESAS · clave '+c.p)}catch(e){toast('No se pudo crear: '+(e.code||e.message))}};
   if(m)$('meseroCopiar').onclick=()=>{const t=`Gastro Service · Teléfono de mesas\nEntra a ${location.origin+location.pathname}\nElige "Empresa"\nUsuario: MESAS\nClave: ${m.p}`;navigator.clipboard.writeText(t).then(()=>toast('Acceso copiado'),()=>toast(t))}}
 
+try{new Image().src='logo-ticket.png'}catch(_){}
 const fdM=f=>f.slice(8,10)+'-'+f.slice(5,7)+'-'+f.slice(0,4);
 $('xlsLocal').onclick=async()=>{const mes=HOY.slice(0,7);try{
   const s=await getDocs(query(collection(db,'ventasMesa'),where('fecha','>=',mes+'-01'),where('fecha','<=',mes+'-31')));
@@ -1346,7 +1368,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230155923';
+const VERSION='20261230160340';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
