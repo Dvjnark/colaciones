@@ -326,6 +326,25 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
 .xls b{font-size:17px}
 .hist{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:16px 18px}
 .hist .note{color:#d8d2c8}.hist b{color:var(--g2);font-size:17px}
+/* ---- Carta del local ---- */
+.catTool{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.catTool input[type=search]{flex:1 1 220px}
+.chipsF{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chipsF button{min-height:34px;padding:0 12px;font-size:14px;border-radius:999px}
+.chipsF button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.catGrp{margin-top:14px}.catGrp h4{margin:0 0 6px;font:800 15px Montserrat,sans-serif;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
+.catRow{display:grid;grid-template-columns:44px minmax(0,1fr) 8.5em auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--pl)}
+.catRow input{min-height:40px;font-size:15px}
+.catRow.inac{opacity:.5}
+.star{min-height:40px;padding:0;font-size:22px;line-height:1;color:#c9bfae;background:#fff}
+.star[aria-pressed=true]{color:#fff;background:var(--t);border-color:var(--t)}
+@media(max-width:560px){.catRow{grid-template-columns:44px minmax(0,1fr) 6.5em}.catRow .vis{grid-column:2/-1;justify-self:start}}
+.mX{display:grid;gap:4px}.mXg h4{margin:12px 0 4px;font:800 14px Montserrat,sans-serif;color:var(--t2);text-transform:uppercase}
+.mXr{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--ln)}
+.mXr .cnt{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;background:var(--pl);border-radius:10px;padding:3px}
+.mXr .cnt b{text-align:center}.mXr .cnt button{min-height:36px;padding:0}
+.platosEd select{min-height:44px;font:inherit;border:1.5px solid var(--ln);border-radius:12px;background:#fff;padding:0 10px;width:100%}
+.platosEd small{grid-column:2;color:var(--mute);font-weight:700;margin-top:-8px}
 /* ---- Mesas del local ---- */
 .mGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .mBtn{min-height:96px;display:grid;align-content:center;justify-items:center;gap:2px;border-radius:16px;border:2px solid var(--ln);background:#fff;padding:8px}
@@ -416,7 +435,7 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
     <div class="dos">
       <div class="card">
         <h3>Menú de hoy</h3>
-        <p class="note">Escribe los tres platos y aprieta guardar. Las empresas lo ven al instante.</p>
+        <p class="note">Elige los platos de hoy entre los favoritos de la carta (★). A, B e hipocalórico los ven las empresas; el D es solo para el local. En las mesas se ven todos los favoritos.</p>
         <div class="platosEd" id="menuEd"></div>
         <label class="latasEd">Bebidas en lata disponibles hoy
           <input id="latasIn" placeholder="Ej. Coca-Cola, Coca-Cola Zero, Sprite, Fanta">
@@ -434,14 +453,12 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
-      <h3>Local: plato extra, precios y mesas</h3>
-      <p class="note">Esto lo ve solo la garzona en el teléfono de mesas. Las empresas no ven el plato D ni los precios.</p>
-      <div class="nueva" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
-        <label>Plato D (solo en el local)<input id="platoD" placeholder="Ej. Lasaña de carne"></label>
+      <h3>Mesas del local</h3>
+      <p class="note">Los precios se toman de la carta del local. Aquí se define cuántas mesas hay y la cuenta del teléfono de la garzona.</p>
+      <div class="nueva" style="grid-template-columns:minmax(0,1fr) auto">
         <label>Cantidad de mesas<input id="nMesas" type="number" min="1" max="60" inputmode="numeric"></label>
+        <button class="pri" id="guardarLocal">Guardar</button>
       </div>
-      <div class="precios" style="margin-top:10px" id="preciosEd"></div>
-      <div class="acts"><button class="pri" id="guardarLocal">Guardar local</button></div>
       <div class="comandaBox" style="margin-top:16px">
         <b>Teléfono de mesas</b>
         <div id="meseroBox" class="note">Cargando…</div>
@@ -471,6 +488,8 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
       </form>
     </div>
   </div></section>
+
+  <section class="vista hide" id="a-carta"><div class="wrap" id="cartaBox"></div></section>
 
   <section class="vista hide" id="a-mesas"><div class="wrap" id="mesasBox"></div></section>
 
@@ -607,16 +626,21 @@ const hm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2
 const diaCorto=f=>new Intl.DateTimeFormat('es-CL',{timeZone:'UTC',weekday:'short',day:'numeric'}).format(new Date(f+'T12:00:00Z'));
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',t.length>70?9000:3500)};
 const clave=()=>String(Math.floor(100000+Math.random()*900000));
-const ICON={hoy:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',menu:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',emp:'<path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/>',mesas:'<path d="M4 9h16M6 9v11M18 9v11M8 5h8l2 4H6z"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',pedir:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',mios:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/>',cuenta:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>'};
+const ICON={hoy:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',menu:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',emp:'<path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/>',carta:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',mesas:'<path d="M4 9h16M6 9v11M18 9v11M8 5h8l2 4H6z"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',pedir:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',mios:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/>',cuenta:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 
 const DEF={menu:{A:'Plato A',B:'Plato B',C:'Plato C'},abre:'09:00',cortes:['10:55','12:30'],local:{D:''},precios:{A:0,B:0,C:0,D:0},nMesas:19};
 const PL=['A','B','C','D'],COLD='#6b4a22';
 const nomPL=k=>k==='D'?((C.local||{}).D||'Plato D'):C.menu[k];
-const precioDe=k=>Number((C.precios||{})[k])||0;
+const catItems=()=>(CAT&&CAT.items)||[];
+const prodId=id=>catItems().find(x=>String(x.id)===String(id));
+const favs=()=>catItems().filter(x=>x.fav&&x.activo!==false);
+const cap=t=>{t=String(t||'').trim();return t?t.charAt(0).toUpperCase()+t.slice(1):t};
+const ETQ={A:'Menú A (empresas)',B:'Menú B (empresas)',C:'Hipocalórico (empresas)',D:'Solo en el local'};
+const precioDe=k=>{const pr=prodId((C.menuId||{})[k]);return pr?Number(pr.precio)||0:Number((C.precios||{})[k])||0};
 const plata=n=>'$'+Math.round(n||0).toLocaleString('es-CL');
 const idMesa=n=>String(n).padStart(2,'0');
-let LISTA=null,empsOk=false,mCobro='',MESAS={},CMS=[],VENTAS=[],mesaSel=null,mDraft={A:0,B:0,C:0,D:0},mNota={A:'',B:'',C:'',D:''},primeroCM=true;
+let CAT=null,catF='fav',catQ='',mX={},LISTA=null,empsOk=false,mCobro='',MESAS={},CMS=[],VENTAS=[],mesaSel=null,mDraft={A:0,B:0,C:0,D:0},mNota={A:'',B:'',C:'',D:''},primeroCM=true;
 let miBeb=false,draftB={A:[],B:[],C:[]},bebTodas={A:'jugo',B:'jugo',C:'jugo'},logF='pend',draftN={A:[],B:[],C:[]},draftT={A:[],B:[],C:[]},abiertos={},C=structuredClone(DEF),cortesEd=null,rol=null,miCod=null,EMPS=[],PEDS=[],turno=1,draft={A:0,B:0,C:0},subs=[],HOY=fecha(new Date()),per=7,tabA='hoy',tabE='pedir';
 const turnoDe=t=>t<m(C.abre)?-1:C.cortes.findIndex(c=>t<=m(c))+1;
 const tPed=p=>p.createdAt?minDe(p.createdAt.toDate()):minDe(new Date());
@@ -706,8 +730,8 @@ function tabs(id,lista,act,fn){$(id).innerHTML=lista.map(([k,t])=>`<button data-
   $(id).onclick=e=>{const b=e.target.closest('[data-tab]');if(b){fn(b.dataset.tab);menu(false)}}}
 
 // ---------- Administración ----------
-let TA=[['hoy','Hoy'],['mesas','Mesas del local'],['menu','Menú y horarios'],['emp','Empresas'],['rep','Reportes']];
-function irA(k){tabA=k;document.querySelectorAll('#admin .vista').forEach(x=>x.classList.toggle('hide',x.id!=='a-'+k));if(k==='mesas')pintarMesas();tabs('aTabs',TA,k,irA);if(k==='rep')reportes();if(k==='menu'){cortesEd=null;pintarMenu()}scrollTo(0,0)}
+let TA=[['hoy','Hoy'],['mesas','Mesas del local'],['menu','Menú y horarios'],['carta','Carta del local'],['emp','Empresas'],['rep','Reportes']];
+function irA(k){tabA=k;document.querySelectorAll('#admin .vista').forEach(x=>x.classList.toggle('hide',x.id!=='a-'+k));if(k==='mesas')pintarMesas();if(k==='carta')pintarCarta();tabs('aTabs',TA,k,irA);if(k==='rep')reportes();if(k==='menu'){cortesEd=null;pintarMenu()}scrollTo(0,0)}
 function iniciarAdmin(){
   vista('admin');$('mesSel').value=HOY.slice(0,7);irA('hoy');
   $('pubWsp').value=PUB.wsp||'';$('pubMail').value=PUB.mail||'';
@@ -741,11 +765,21 @@ function pintarHoy(){
     return `<li class="${p.anulado?'anulado':''}"><time>${hm(tPed(p))}</time><b>${esc(nomEmp(p.emp))}</b>${bt}<span class="q"><span class="pill ${tc(tuPed(p))}">T${tuPed(p)}</span> ${est} ${P.filter(k=>p.it[k]).map(k=>p.it[k]+' × '+esc(C.menu[k])+txtNoms(p,k)).join(' · ')}${p.impresoPor&&!p.anulado?` <small class="quien">impreso por ${esc(p.impresoPor)}</small>`:''}</span></li>`}).join('')||`<li class="note" style="display:block">${logF==='pend'?'No hay pedidos por imprimir.':logF==='imp'?'Todavía no se imprime ningún pedido.':'Aún no llegan pedidos hoy.'}</li>`;
   reloj();
 }
+function pintarMenuSel(){const box=$('menuEd');if(!box)return;
+  const prev={};PL.forEach(k=>{const e=$('menu'+k);if(e)prev[k]=e.value});
+  const F=favs(),grupos={};F.forEach(x=>(grupos[x.cat||'Otros']=grupos[x.cat||'Otros']||[]).push(x));
+  const opts=k=>{const id=(C.menuId||{})[k],actual=k==='D'?((C.local||{}).D||''):C.menu[k];let o=k==='D'?'<option value="">— Sin plato D hoy —</option>':'';
+    const enF=id&&F.some(x=>String(x.id)===String(id));
+    if(!enF&&actual)o+=`<option value="txt:${esc(actual)}">${esc(cap(actual))} (actual)</option>`;
+    Object.keys(grupos).sort((a,b)=>(a==='Platos'?-1:b==='Platos'?1:a.localeCompare(b))).forEach(g=>{o+=`<optgroup label="${esc(g)}">${grupos[g].map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(id)?'selected':''}>${esc(cap(x.nom))} · ${plata(x.precio)}</option>`).join('')}</optgroup>`});
+    return o};
+  box.innerHTML=PL.map(k=>`<label><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k==='C'?'H':k}</span><select id="menu${k}" aria-label="${ETQ[k]}">${opts(k)}</select><small>${ETQ[k]}</small></label>`).join('')+
+    (F.length?'':'<p class="aviso" style="margin:0">Todavía no hay favoritos. Ve a "Carta del local" y marca con ★ los platos de hoy.</p>');
+  PL.forEach(k=>{const e=$('menu'+k);if(prev[k]!==undefined&&[...e.options].some(o=>o.value===prev[k])&&document.activeElement!==e)e.value=prev[k]})}
 function pintarMenu(){
-  $('menuEd').innerHTML=P.map(k=>`<label><span class="letra" style="--c:${COL[k]}">${k}</span><input id="menu${k}" value="${esc(C.menu[k])}" aria-label="Plato ${k}"></label>`).join('');
+  pintarMenuSel();
   $('latasIn').value=(C.latas||[]).join(', ');pintarChips();
-  $('platoD').value=(C.local||{}).D||'';$('nMesas').value=C.nMesas||19;
-  $('preciosEd').innerHTML=PL.map(k=>`<label>Precio ${k}${k==='D'?' (local)':''}<input data-precio="${k}" type="number" min="0" step="100" inputmode="numeric" value="${precioDe(k)||''}" placeholder="Ej. 4500"></label>`).join('');
+  $('nMesas').value=C.nMesas||19;
   if(cortesEd===null)cortesEd=[...C.cortes];pintarHrs(C.abre);
 }
 function pintarHrs(abre){const L=cortesEd.length;
@@ -820,8 +854,11 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const leerLatas=()=>[...new Set($('latasIn').value.split(',').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);
 function pintarChips(){const L=leerLatas();$('latasChips').innerHTML=L.length?L.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="vacio">Sin bebidas en lata cargadas</span>'}
 $('latasIn').addEventListener('input',pintarChips);
-$('guardarMenu').onclick=async()=>{const menu={};P.forEach(k=>menu[k]=$('menu'+k).value.trim()||C.menu[k]);const latas=leerLatas();
-  try{await updateDoc(doc(db,'config','general'),{menu,latas});
+$('guardarMenu').onclick=async()=>{const menu={},menuId={};let D='';
+  PL.forEach(k=>{const v=$('menu'+k).value;let nom='';if(v.startsWith('txt:'))nom=v.slice(4);else if(v){const pr=prodId(v);if(pr){nom=cap(pr.nom);menuId[k]=pr.id}}
+    if(k==='D')D=nom;else menu[k]=nom||C.menu[k]});
+  const latas=leerLatas();
+  try{await updateDoc(doc(db,'config','general'),{menu,menuId,local:{D},latas});
     const conBeb=EMPS.filter(e=>e.bebida).length;
     toast(!latas.length&&conBeb?'Menú guardado. Ojo: no hay bebidas en lata cargadas; las empresas con bebestible a elección solo verán "Bebida en lata" sin marca.':'Menú y bebidas guardados. Las empresas ya los ven.')}catch(e){toast('No se pudo guardar: '+e.code)}};
 $('addTurno').onclick=()=>{cortesEd=[...document.querySelectorAll('[data-corte]')].map(i=>i.value);cortesEd.push(hm(Math.min(m(cortesEd[cortesEd.length-1])+90,1439)));pintarHrs($('abreEd').value)};
@@ -900,15 +937,65 @@ $('avisos').onclick=async()=>{
 };
 
 // ---------- Mesas del local ----------
-$('guardarLocal').onclick=async()=>{const precios={};document.querySelectorAll('[data-precio]').forEach(i=>precios[i.dataset.precio]=Math.max(0,Math.round(Number(i.value)||0)));
-  const nM=Math.min(60,Math.max(1,parseInt($('nMesas').value)||19));
-  try{await updateDoc(doc(db,'config','general'),{local:{D:$('platoD').value.trim()},precios,nMesas:nM});toast('Local guardado. La garzona ya ve los cambios.')}catch(e){toast('No se pudo guardar: '+e.code)}};
+$('guardarLocal').onclick=async()=>{const nM=Math.min(60,Math.max(1,parseInt($('nMesas').value)||19));
+  try{await updateDoc(doc(db,'config','general'),{nMesas:nM});toast('Listo: '+nM+' mesas.')}catch(e){toast('No se pudo guardar: '+e.code)}};
+
+// ---------- Carta del local ----------
+async function guardarCat(items,msg){try{await setDoc(doc(db,'listas','catalogo'),{items,act:serverTimestamp()});if(msg)toast(msg)}catch(e){toast('No se pudo guardar la carta: '+e.code)}}
+function pintarCarta(){const box=$('cartaBox');if(!box)return;
+  const I=catItems(),cats=[...new Set(I.map(x=>x.cat||'Otros'))].sort(),nf=I.filter(x=>x.fav&&x.activo!==false).length;
+  const q=catQ.toLowerCase(),vis=I.filter(x=>(catF==='fav'?x.fav:catF==='todos'?true:(x.cat||'Otros')===catF)&&(!q||(x.nom||'').toLowerCase().includes(q)));
+  const g={};vis.forEach(x=>(g[x.cat||'Otros']=g[x.cat||'Otros']||[]).push(x));
+  box.innerHTML=`<div class="titulo"><div><h2>Carta del local</h2><p class="note" style="margin:0">${I.length} productos · <b>${nf} favoritos hoy</b>. Lo que marques con ★ es lo que está disponible hoy: la garzona lo ve en las mesas, y de ahí eliges los menús de las empresas en "Menú y horarios".</p></div></div>
+    <div class="card">
+      ${I.length?'':'<p class="aviso">La carta está vacía. Aprieta "Importar Excel" y elige el archivo de productos.</p>'}
+      <div class="catTool"><input type="search" id="catQ" placeholder="Buscar producto…" value="${esc(catQ)}">
+        <label class="chico" style="display:inline-flex;flex-direction:row;align-items:center;cursor:pointer;border:1.5px solid var(--ln);border-radius:12px;padding:0 12px;min-height:36px;font-weight:700;color:var(--ink)">Importar Excel<input type="file" id="catFile" accept=".xlsx,.xls,.csv" hidden></label>
+        <button class="chico" id="catLimpiar" ${nf?'':'disabled'}>Quitar todos los favoritos</button></div>
+      <div class="chipsF" id="catChips">${[['fav','★ Favoritos ('+nf+')'],['todos','Todos'],...cats.map(c=>[c,c])].map(([v,t])=>`<button data-cf="${esc(v)}" aria-pressed="${catF===v}">${esc(t)}</button>`).join('')}</div>
+      ${Object.keys(g).sort().map(c=>`<div class="catGrp"><h4>${esc(c)}</h4>${g[c].map(x=>`<div class="catRow ${x.activo===false?'inac':''}">
+        <button class="star" data-fav="${esc(x.id)}" aria-pressed="${!!x.fav}" aria-label="Favorito">${x.fav?'★':'☆'}</button>
+        <input data-nomid="${esc(x.id)}" value="${esc(cap(x.nom))}" aria-label="Nombre">
+        <input data-preid="${esc(x.id)}" type="number" min="0" step="100" inputmode="numeric" value="${Number(x.precio)||0}" aria-label="Precio">
+        <button class="chico vis" data-act="${esc(x.id)}">${x.activo===false?'Mostrar':'Ocultar'}</button></div>`).join('')}</div>`).join('')||`<p class="note">${catF==='fav'?'No hay favoritos marcados. Elige "Todos" y marca con ★ lo que hay hoy.':'No hay productos con ese filtro.'}</p>`}
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Agregar producto</h3>
+      <div class="nueva"><label>Nombre<input id="npNom" placeholder="Ej. Pollo arvejado con arroz"></label>
+        <label>Categoría<input id="npCat" list="catList" placeholder="Ej. Platos"><datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+        <label>Precio<input id="npPre" type="number" min="0" step="100" inputmode="numeric" placeholder="6000"></label>
+        <button class="pri" id="npAdd">Agregar</button></div></div>`;
+  $('catQ').oninput=e=>{catQ=e.target.value;const pos=e.target.selectionStart;pintarCarta();const n=$('catQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}};
+  $('catFile').onchange=importarCarta;
+  $('catLimpiar').onclick=()=>{if(!confirmarBtn($('catLimpiar'),'¿Seguro? Se desmarcan todos'))return;guardarCat(catItems().map(x=>({...x,fav:false})),'Favoritos quitados')};
+  $('npAdd').onclick=()=>{const nom=$('npNom').value.trim(),cat=$('npCat').value.trim()||'Platos',pre=Math.max(0,Math.round(Number($('npPre').value)||0));if(!nom){toast('Escribe el nombre del producto');return}
+    guardarCat([...catItems(),{id:'n'+Date.now(),cat,nom,precio:pre,activo:true,fav:true}],nom+' agregado y marcado como favorito')}}
+document.addEventListener('click',e=>{const box=$('cartaBox');if(!box||!box.contains(e.target))return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cf!==undefined){catF=b.dataset.cf;pintarCarta()}
+  else if(b.dataset.fav!==undefined){const id=b.dataset.fav;guardarCat(catItems().map(x=>String(x.id)===id?{...x,fav:!x.fav}:x))}
+  else if(b.dataset.act!==undefined){const id=b.dataset.act;guardarCat(catItems().map(x=>String(x.id)===id?{...x,activo:x.activo===false,fav:x.activo===false?x.fav:false}:x))}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#cartaBox'))return;
+  if(t.dataset.nomid!==undefined){const v=t.value.trim();if(!v)return;guardarCat(catItems().map(x=>String(x.id)===t.dataset.nomid?{...x,nom:v}:x),'Nombre guardado')}
+  else if(t.dataset.preid!==undefined){const v=Math.max(0,Math.round(Number(t.value)||0));guardarCat(catItems().map(x=>String(x.id)===t.dataset.preid?{...x,precio:v}:x),'Precio guardado')}});
+async function importarCarta(e){const f=e.target.files[0];if(!f)return;
+  if(!window.XLSX){toast('El lector de Excel no cargó; recarga la página');return}
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets['Productos']||wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    const g=(r,...ks)=>{for(const k of ks){if(r[k]!==undefined&&r[k]!=='')return r[k]}return ''};
+    const prev=new Map(catItems().map(x=>[String(x.id),x])),nuevos=[];
+    rows.forEach((r,i)=>{const nom=String(g(r,'Nombre','nombre','Producto')).trim();if(!nom)return;const id=String(g(r,'ID','Id','id')||('x'+i));
+      const old=prev.get(id),si=v=>String(v).trim().toLowerCase().startsWith('s');
+      nuevos.push({id,cat:String(g(r,'Categoría','Categoria','categoria')||'Otros').trim(),nom,desc:String(g(r,'Descripción','Descripcion')).trim(),precio:Math.round(Number(g(r,'Precio','precio'))||0),
+        activo:g(r,'Activo')===''?true:si(g(r,'Activo')),fav:old?!!old.fav:si(g(r,'Favorito'))});prev.delete(id)});
+    if(!nuevos.length){toast('No encontré productos en ese archivo (falta la columna "Nombre")');return}
+    const resto=[...prev.values()];
+    await guardarCat([...nuevos,...resto],'Carta importada: '+nuevos.length+' productos'+(resto.length?' (se mantuvieron '+resto.length+' agregados a mano)':''));
+  }catch(err){console.error(err);toast('No se pudo leer el archivo: '+(err.message||err))}finally{e.target.value=''}}
 function iniciarMesero(){
   TA=[['mesas','Mesas']];vista('admin');irA('mesas');
   escucharConfig(()=>pintarMesas());escucharMesas(false);
 }
 function escucharMesas(esAdmin){
   subs.push(onSnapshot(collection(db,'mesas'),s=>{MESAS={};s.docs.forEach(d=>MESAS[d.id]=d.data({serverTimestamps:'estimate'}));if(tabA==='mesas')pintarMesas();pintarMLog()}));
+  subs.push(onSnapshot(doc(db,'listas','catalogo'),s=>{CAT=s.exists()?s.data():{items:[]};if(tabA==='carta')pintarCarta();if(tabA==='menu')pintarMenuSel();if(tabA==='mesas')pintarMesas()},e=>{CAT={items:[]}}));
   subs.push(onSnapshot(doc(db,'listas','empresas'),s=>{LISTA=s.exists()?s.data():{l:[]};syncLista();if(tabA==='mesas'&&mesaSel!==null)pintarMesas()},e=>{LISTA={l:[]}}));
   primeroCM=true;
   subs.push(onSnapshot(query(collection(db,'comandasMesa'),where('fecha','==',HOY)),s=>{
@@ -985,12 +1072,14 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
       <label>Personas<input id="mPers" type="number" min="1" max="40" inputmode="numeric" value="${m.personas||1}"></label>
       <label>Garzón/a<input id="mGar" value="${esc(m.garzon||'')}"></label>
       <label>Cliente<input id="mCli" value="${esc(m.cliente||'')}" placeholder="Opcional"></label></div></div>
-    <div class="card" style="margin-top:14px"><h3>Agregar productos</h3><p class="note">Platos de hoy. Elige la cantidad, una nota si hace falta, y aprieta "Agregar al pedido".</p>
-      <div class="mProd">${prods.map(k=>`<div class="mP"><div class="top"><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k}</span><div><b>${esc(nomPL(k))}</b><div class="precio">${precioDe(k)?plata(precioDe(k)):'Sin precio'}</div></div></div>
+    <div class="card" style="margin-top:14px"><h3>Agregar productos</h3><p class="note">Menú del día arriba y, más abajo, el resto de la carta disponible hoy. Elige cantidades y aprieta "Agregar al pedido".</p>
+      <div class="mProd">${prods.map(k=>`<div class="mP"><div class="top"><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k==='C'?'H':k}</span><div><b>${esc(nomPL(k))}</b><div class="note" style="font-size:12px">${ETQ[k]}</div><div class="precio">${precioDe(k)?plata(precioDe(k)):'Sin precio'}</div></div></div>
         <div class="cnt"><button data-mm="${k}" aria-label="Quitar uno">−</button><b>${mDraft[k]}</b><button data-mp="${k}" aria-label="Agregar uno">+</button></div>
         <input data-mn="${k}" value="${esc(mNota[k])}" placeholder="Nota (ej. sin arveja)"></div>`).join('')}</div>
+      ${(()=>{const ids=new Set(Object.values(C.menuId||{}).map(String)),X=favs().filter(x=>!ids.has(String(x.id))),G={};X.forEach(x=>(G[x.cat||'Otros']=G[x.cat||'Otros']||[]).push(x));
+        return X.length?`<div class="mX" style="margin-top:14px"><b>Otros productos disponibles hoy</b>${Object.keys(G).sort((a,b)=>(a==='Platos'?-1:b==='Platos'?1:a.localeCompare(b))).map(c=>`<div class="mXg"><h4>${esc(c)}</h4>${G[c].map(x=>`<div class="mXr"><div><b>${esc(cap(x.nom))}</b> <span class="precio" style="color:var(--t2);font-weight:800">${plata(x.precio)}</span></div><div class="cnt"><button data-xm="${esc(x.id)}" aria-label="Quitar uno">−</button><b>${mX[x.id]||0}</b><button data-xp="${esc(x.id)}" aria-label="Agregar uno">+</button></div></div>`).join('')}</div>`).join('')}</div>`:''})()}
       <label style="margin-top:12px">¿Quién consume estos platos?<select id="mCobro" class="selM"><option value="">Cliente particular (paga en el local)</option>${listaEmp().map(e=>`<option value="${esc(e.cod)}" ${mCobro===e.cod?'selected':''}>Empresa: ${esc(e.n)} (colación, no paga aquí)</option>`).join('')}</select></label>
-      <div class="acts"><button class="pri" id="mAgregar" ${PL.some(k=>mDraft[k])?'':'disabled'}>Agregar al pedido</button></div></div>
+      <div class="acts"><button class="pri" id="mAgregar" ${PL.some(k=>mDraft[k])||Object.values(mX).some(v=>v>0)?'':'disabled'}>Agregar al pedido</button></div></div>
     <div class="card" style="margin-top:14px"><h3>Pedido de la mesa</h3>
       <ul class="mLin">${its.map((x,i)=>`<li><div><b>${x.c} × ${esc(x.nom)}</b>${x.nota?` <span class="note">– ${esc(x.nota)}</span>`:''}<br><span class="tag ${x.r?'ok':'sin'}">${x.r?'En cocina'+(x.r>1?' · adicional':''):'Sin enviar'}</span>${x.emp?` <span class="tag emp">Empresa: ${esc(x.empN)} · no paga</span>`:''}</div><b>${x.emp?'$0':plata(x.c*x.pu)}</b>${x.r?'<span></span>':`<button class="chico" data-mq="${i}">Quitar</button>`}</li>`).join('')||'<li class="note" style="display:block">Todavía no hay productos.</li>'}</ul>
       <div class="mTot"><span>Total a pagar</span><span>${plata(totMesa(m))}</span></div>${its.some(x=>x.emp)?`<p class="note" style="margin:4px 0 0">${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)} ${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)===1?'colación':'colaciones'} de empresa servidas en la mesa (no se cobran aquí; al cerrar la mesa se suman a los pedidos de su empresa).</p>`:''}
@@ -1003,7 +1092,10 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
   box.querySelectorAll('[data-mn]').forEach(i=>i.oninput=()=>mNota[i.dataset.mn]=i.value);
   $('mCobro').onchange=e=>mCobro=e.target.value;
   $('mAgregar').onclick=async()=>{const ce=$('mCobro').value,nuevos=PL.filter(k=>mDraft[k]).map(k=>({k,nom:nomPL(k),c:mDraft[k],pu:precioDe(k),nota:(mNota[k]||'').trim().slice(0,80),r:0,emp:ce,empN:ce?nomLista(ce):''}));
-    try{await updateDoc(doc(db,'mesas',mesaSel),{items:[...its,...nuevos]});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};toast('Agregado. Envíalo a cocina cuando esté listo.')}catch(e){toast('No se pudo agregar: '+e.code)}};
+    const extras=Object.entries(mX).filter(([,v])=>v>0).map(([id,c])=>{const pr=prodId(id)||{nom:id,precio:0};return {k:'p'+id,nom:cap(pr.nom),c,pu:Number(pr.precio)||0,nota:'',r:0,emp:'',empN:''}});
+    if(ce&&extras.length)toast('Los productos extra quedan como cobro en el local; a la empresa solo se le cargan los menús del día.');
+    nuevos.push(...extras);
+    try{await updateDoc(doc(db,'mesas',mesaSel),{items:[...its,...nuevos]});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};mX={};toast('Agregado. Envíalo a cocina cuando esté listo.')}catch(e){toast('No se pudo agregar: '+e.code)}};
   $('mEnviar').onclick=async()=>{const r=(m.ronda||0)+1,env=its.filter(x=>!x.r);if(!env.length)return;$('mEnviar').disabled=true;
     try{const w=writeBatch(db);w.set(doc(collection(db,'comandasMesa')),{tipo:'cocina',mesa:num,fecha:HOY,ronda:r,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,nota:x.nota||'',empN:x.empN||''})),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});
       w.update(doc(db,'mesas',mesaSel),{items:its.map(x=>x.r?x:{...x,r}),ronda:r});await w.commit();toast('Enviado a cocina. Se imprime en el local.')}catch(e){toast('No se pudo enviar: '+e.code);$('mEnviar').disabled=false}};
@@ -1019,8 +1111,10 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
 }
 function confirmarBtn(b,txt){if(b.dataset.conf==='1'){b.dataset.conf='';return true}const t=b.textContent;b.dataset.conf='1';b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.dataset.conf='';b.textContent=t}},4000);return false}
 $('mesasBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.mesa){mesaSel=t.dataset.mesa;mCobro=(MESAS[mesaSel]||{}).emp||'';mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};pintarMesas();scrollTo(0,0)}
+  if(t.dataset.mesa){mesaSel=t.dataset.mesa;mX={};mCobro=(MESAS[mesaSel]||{}).emp||'';mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};pintarMesas();scrollTo(0,0)}
   else if('volver' in t.dataset){mesaSel=null;pintarMesas();scrollTo(0,0)}
+  else if(t.dataset.xp){mX[t.dataset.xp]=Math.min(50,(mX[t.dataset.xp]||0)+1);pintarMesas()}
+  else if(t.dataset.xm){mX[t.dataset.xm]=Math.max(0,(mX[t.dataset.xm]||0)-1);pintarMesas()}
   else if(t.dataset.mp){mDraft[t.dataset.mp]=Math.min(50,mDraft[t.dataset.mp]+1);pintarMesas()}
   else if(t.dataset.mm){mDraft[t.dataset.mm]=Math.max(0,mDraft[t.dataset.mm]-1);pintarMesas()}
   else if(t.dataset.mq!==undefined){const m=MESAS[mesaSel],its=itemsMesa(m).slice(),i=+t.dataset.mq;if(!its[i]||its[i].r)return;its.splice(i,1);try{await updateDoc(doc(db,'mesas',mesaSel),{items:its})}catch(err){toast('No se pudo quitar: '+err.code)}}});
@@ -1208,7 +1302,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230151817';
+const VERSION='20261230155028';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
