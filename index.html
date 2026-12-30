@@ -41,6 +41,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
 .comandaBox .opc{display:flex;flex-wrap:wrap;gap:8px 18px}
 .comandaBox label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-weight:600}
 .comandaBox input{width:auto;min-height:0}
+.comandaBox .auto{border-top:1px solid var(--ln);padding-top:10px;margin-top:2px}
 #comanda{display:none}
 @media print{
   body>*:not(#comanda){display:none!important}
@@ -351,6 +352,8 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
             <label><input type="radio" name="cmQue" value="todo"> Todo el turno (reimprimir)</label>
           </div>
           <button class="pri" id="imprimir">Imprimir comanda</button>
+          <label class="auto"><input type="checkbox" id="autoImp"> Imprimir automáticamente cada pedido nuevo en este computador</label>
+          <p class="note" id="autoNota" style="margin:0">Actívalo solo en el computador del local que tiene la impresora. Para que imprima sin preguntar, la app debe abrirse con el acceso directo especial de impresión.</p>
         </div>
         <div id="faltanBox" style="margin-top:16px"></div>
       </div>
@@ -777,7 +780,12 @@ function sonar(){try{if(!audio)return;const t=audio.currentTime;[0,0.18].forEach
   g.gain.setValueAtTime(0.0001,t+d);g.gain.exponentialRampToValueAtTime(0.35,t+d+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.35);o.connect(g).connect(audio.destination);o.start(t+d);o.stop(t+d+0.4)})}catch(e){}}
 async function notificar(titulo,cuerpo,tag){if(!puedeNotif||Notification.permission!=='granted')return;
   try{const r=await navigator.serviceWorker?.ready;if(r)r.showNotification(titulo,{body:cuerpo,icon:'icono-192.png',badge:'icono-192.png',tag,vibrate:[200,100,200]});else new Notification(titulo,{body:cuerpo,icon:'icono-192.png',tag})}catch(e){try{new Notification(titulo,{body:cuerpo})}catch(_){}}}
-function avisar(p){const n=tot(p.it),e=nomEmp(p.emp),tu=tuPed(p),cuerpo=e+': '+ct(n)+' · turno '+tu+(P.filter(k=>p.it[k]).length?' ('+P.filter(k=>p.it[k]).map(k=>p.it[k]+' '+C.menu[k]).join(', ')+')':'');
+let colaImp=[],imprimiendo=false;
+const autoOn=()=>{try{return localStorage.getItem('gsAutoImp')==='1'}catch(e){return false}};
+function encolarImp(cod){if(!colaImp.includes(cod))colaImp.push(cod);siguienteImp()}
+function siguienteImp(){if(imprimiendo||!colaImp.length)return;imprimiendo=true;const cod=colaImp.shift();
+  setTimeout(()=>{try{imprimirComanda(cod,true)}catch(e){}setTimeout(()=>{imprimiendo=false;siguienteImp()},4000)},1500)}
+function avisar(p){if(autoOn()&&!p.anulado)encolarImp(p.emp);const n=tot(p.it),e=nomEmp(p.emp),tu=tuPed(p),cuerpo=e+': '+ct(n)+' · turno '+tu+(P.filter(k=>p.it[k]).length?' ('+P.filter(k=>p.it[k]).map(k=>p.it[k]+' '+C.menu[k]).join(', ')+')':'');
   sonar();notificar('Nuevo pedido · Gastro Service',cuerpo,'pedido-'+p.id);toast('Nuevo pedido: '+cuerpo);
   if(document.hidden){sinLeer++;document.title='('+sinLeer+') Gastro Service'}
   setTimeout(()=>$('log').firstElementChild?.classList.add('nuevo'),50)}
@@ -804,7 +812,7 @@ $('hojaRep').onclick=()=>{
 };
 
 // ---------- Comanda para imprimir ----------
-function imprimirComanda(soloEmp){
+function imprimirComanda(soloEmp,auto){
   const formato=document.querySelector('[name=cmFormato]:checked').value,tipo=document.querySelector('[name=cmTipo]:checked').value;
   const que=document.querySelector('[name=cmQue]:checked').value;
   const delTurno=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno)&&(!soloEmp||p.emp===soloEmp));
@@ -832,9 +840,14 @@ function imprimirComanda(soloEmp){
   }
   $('comanda').className=formato==='ticket'?'tk':'';$('comanda').innerHTML=h;
   $('cmPagina').textContent=formato==='ticket'?'@media print{@page{size:80mm auto;margin:3mm}#comanda{width:74mm}}':'@media print{@page{margin:12mm}}';
+  if(auto){setTimeout(async()=>{window.print();try{await marcarImpresos()}catch(e){}},50);return}
   setTimeout(()=>{window.print();if(pendMarcar.length){$('confTxt').textContent='¿Se imprimió bien? Se marcarán '+pendMarcar.length+(pendMarcar.length===1?' pedido':' pedidos')+' como impresos, para que no vuelvan a salir en "Solo lo nuevo". Seguirán en el historial del día.';$('confImp').classList.remove('hide')}},50);
 }
 $('imprimir').onclick=()=>imprimirComanda(null);
+$('autoImp').checked=autoOn();
+$('autoImp').onchange=e=>{try{localStorage.setItem('gsAutoImp',e.target.checked?'1':'0')}catch(_){}
+  toast(e.target.checked?'Impresión automática activada en este computador':'Impresión automática desactivada en este computador')};
+
 let pendMarcar=[];
 async function marcarImpresos(){const ids=pendMarcar.slice();if(!ids.length)return;
   const w=writeBatch(db),quien=(auth.currentUser.email||'').split('@')[0];ids.forEach(id=>w.update(doc(db,'pedidos',id),{impreso:serverTimestamp(),impresoPor:quien}));
@@ -907,7 +920,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230114917';
+const VERSION='20261230115319';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
