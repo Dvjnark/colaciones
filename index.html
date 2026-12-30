@@ -71,6 +71,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
   .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
   .cm .nota{font-style:italic;font-weight:bold}
+  .cm table.rep td{height:46px}
   .cm .noms{font-size:11px;margin:1px 0 4px 18px}
   .cm .chk{display:inline-block;width:12px;height:12px;border:1.5px solid #000;margin-right:6px;vertical-align:-2px}
   .tk{font-size:12px}.tk .cm h1{font-size:17px}.tk .cm .big{font-size:18px}
@@ -268,7 +269,9 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .avisoBar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--ln);border-left:6px solid var(--t);border-radius:14px;padding:10px 14px;font-size:15px;font-weight:600}
 .avisoBar.on{border-left-color:var(--v)}
-.filtro{margin-top:10px}.filtro button{min-height:36px;font-size:14px;padding:0 12px}
+.filtro{margin-top:10px}
+td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
+@media(max-width:700px){td.imp .pill{display:none}}.filtro button{min-height:36px;font-size:14px;padding:0 12px}
 .est{font-size:12px;padding:2px 9px}.est.pen{background:#f3e3bd;color:#6b4a05}.est.imp{background:#e3eedb;color:#2f5617}.est.anu{background:#f6d9d4;color:#8a2416}
 .vivo li.anulado,#mio li.anulado{opacity:.55}.vivo li.anulado .q,#mio li.anulado span:last-child{text-decoration:line-through}
 .quien{color:var(--mute)}
@@ -332,7 +335,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
       <div class="card">
         <h3>Por empresa, en orden de reparto</h3>
         <div class="scroll"><table id="tabla"></table></div>
-        <div class="acts"><button class="pri" id="copiar">Copiar resumen para el reparto</button></div>
+        <div class="acts"><button class="pri" id="hojaRep">Imprimir hoja de reparto</button><button id="copiar">Copiar reparto para WhatsApp</button></div>
         <div class="comandaBox">
           <b>Imprimir comanda</b>
           <div class="opc">
@@ -626,12 +629,12 @@ function pintarHoy(){
   if(rol!=='admin')return;
   if(turno>C.cortes.length)turno=1;
   const VIV=PEDS.filter(p=>!p.anulado),list=VIV.filter(p=>turno===0||tuPed(p)===turno),r=sumar(list),T={A:0,B:0,C:0};
-  const filas=EMPS.filter(e=>r[e.cod]).map(e=>{const x=r[e.cod];P.forEach(k=>T[k]+=x[k]);
-    return `<tr><td><b>${esc(e.n)}</b><small>${esc(e.dir)}</small></td>${P.map(k=>x[k]?`<td><span class="n">${x[k]}</span></td>`:'<td class="z">0</td>').join('')}<td><b>${tot(x)}</b></td></tr>`}).join('');
+  const filas=EMPS.filter(e=>r[e.cod]).map(e=>{const x=r[e.cod];P.forEach(k=>T[k]+=x[k]);const pend=list.some(p=>p.emp===e.cod&&!p.impreso);
+    return `<tr><td><b>${esc(e.n)}</b><small>${esc(e.dir)}</small></td>${P.map(k=>x[k]?`<td><span class="n">${x[k]}</span></td>`:'<td class="z">0</td>').join('')}<td><b>${tot(x)}</b></td><td class="imp"><span class="pill est ${pend?'pen':'imp'}">${pend?'Por imprimir':'Impreso'}</span><button class="chico ${pend?'pri':''}" data-impemp="${esc(e.cod)}">${pend?'Imprimir':'Reimprimir'}</button></td></tr>`}).join('');
   $('kTitle').textContent=turno===0?'Producción de todo el día':'Qué preparar · turno '+turno;
   $('turnos').innerHTML=C.cortes.map((c,i)=>`<button data-t="${i+1}" aria-pressed="${turno===i+1}">Turno ${i+1} · hasta ${esc(c)}</button>`).join('')+`<button data-t="0" aria-pressed="${turno===0}">Todo el día</button>`;
   $('kpis').innerHTML=P.map(k=>`<div class="kpi" style="--c:${COL[k]}"><b>${T[k]}</b><span>${k} · ${esc(C.menu[k])}</span></div>`).join('')+`<div class="kpi tot"><b>${tot(T)}</b><span>colaciones en total</span></div>`;
-  $('tabla').innerHTML=`<thead><tr><th>Empresa</th>${P.map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr></thead><tbody>${filas||'<tr><td colspan="5" class="note" style="text-align:left">Todavía no hay pedidos en este turno.</td></tr>'}</tbody>`+(filas?`<tfoot><tr><td>Total</td>${P.map(k=>`<td>${T[k]}</td>`).join('')}<td>${tot(T)}</td></tr></tfoot>`:'');
+  $('tabla').innerHTML=`<thead><tr><th>Empresa</th>${P.map(k=>`<th>${k}</th>`).join('')}<th>Total</th><th>Comanda</th></tr></thead><tbody>${filas||'<tr><td colspan="6" class="note" style="text-align:left">Todavía no hay pedidos en este turno.</td></tr>'}</tbody>`+(filas?`<tfoot><tr><td>Total</td>${P.map(k=>`<td>${T[k]}</td>`).join('')}<td>${tot(T)}</td><td></td></tr></tfoot>`:'');
   const sin=EMPS.filter(e=>!VIV.some(p=>p.emp===e.cod));
   $('faltanBox').innerHTML=!EMPS.length?'<p class="aviso">Agrega tus empresas en la pestaña Empresas.</p>':sin.length?`<b>Todavía no piden hoy (${sin.length}):</b><div class="faltan">${sin.map(e=>`<span>${esc(e.n)}</span>`).join('')}</div>`:'<p class="ok">Todas las empresas ya pidieron hoy.</p>';
   const porImp=VIV.filter(p=>!p.impreso).length;
@@ -695,6 +698,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
     if(b.dataset.per){per=+b.dataset.per;b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));reportes()}
     if(b.dataset.rmt){cortesEd=[...document.querySelectorAll('[data-corte]')].map(i=>i.value);cortesEd.splice(+b.dataset.rmt,1);pintarHrs($('abreEd').value);toast('Recuerda apretar Guardar horarios')}
     if(b.dataset.lf){logF=b.dataset.lf;pintarHoy()}
+    if(b.dataset.impemp){imprimirComanda(b.dataset.impemp)}
     if(b.dataset.anu){if(b.textContent!=='¿Anular?'){b.textContent='¿Anular?';setTimeout(()=>{if(b.isConnected)b.textContent='Anular'},4000);return}
       await updateDoc(doc(db,'pedidos',b.dataset.anu),{anulado:true});toast('Pedido anulado. Queda en el historial y se puede restaurar.')}
     if(b.dataset.res){await updateDoc(doc(db,'pedidos',b.dataset.res),{anulado:false});toast('Pedido restaurado')}
@@ -722,7 +726,7 @@ $('guardarPub').onclick=async()=>{PUB={wsp:$('pubWsp').value.trim(),mail:$('pubM
   try{await setDoc(doc(db,'publico','contacto'),PUB);pintarContacto();toast('Contacto guardado')}catch(e){toast('No se pudo guardar: '+e.code)}};
 $('copiar').onclick=async()=>{const list=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno)),r=sumar(list),T={A:0,B:0,C:0};
   let s='Gastro Service · '+(turno===0?'todo el día':'turno '+turno)+' · '+HOY+'\n';
-  EMPS.filter(e=>r[e.cod]).forEach((e,i)=>{const x=r[e.cod];P.forEach(k=>T[k]+=x[k]);s+='\n'+(i+1)+'. '+e.n+(e.dir?' ('+e.dir+')':'')+': '+P.filter(k=>x[k]).map(k=>x[k]+' '+C.menu[k]).join(', ')});
+  EMPS.filter(e=>r[e.cod]).forEach((e,i)=>{const x=r[e.cod];P.forEach(k=>T[k]+=x[k]);s+='\n\n'+(i+1)+'. '+e.n+' · '+ct(tot(x))+'\n'+P.filter(k=>x[k]).map(k=>'   '+x[k]+' '+C.menu[k]).join('\n')+(e.dir?'\n   📍 '+e.dir+'\n   https://maps.google.com/?q='+encodeURIComponent(e.dir):'')});
   s+='\n\nTOTAL '+tot(T)+': '+P.map(k=>T[k]+' '+C.menu[k]).join(' · ');
   try{await navigator.clipboard.writeText(s);toast('Resumen copiado. Pégalo donde quieras.')}catch(err){toast('No se pudo copiar')}};
 
@@ -784,18 +788,33 @@ $('avisos').onclick=async()=>{
   estadoAvisos();sonar();if(puedeNotif&&Notification.permission==='granted')notificar('Avisos activados','Así te llegará cada pedido nuevo de las empresas.','prueba');
 };
 
+// ---------- Hoja de reparto para el repartidor ----------
+$('hojaRep').onclick=()=>{
+  const list=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno)),r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
+  if(!emps.length){toast('No hay pedidos en este turno');return}
+  emps.forEach(e=>P.forEach(k=>T[k]+=r[e.cod][k]));
+  const ahora=new Date(),tTxt=turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')';
+  $('comanda').className='';
+  $('comanda').innerHTML=`<div class="cm"><h1>Gastro Service · Hoja de reparto</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · ${emps.length} entregas · ${ct(tot(T))}</div>
+    <table class="rep"><thead><tr><th>#</th><th style="text-align:left">Empresa y dirección</th>${P.map(k=>`<th>${esc(C.menu[k])}</th>`).join('')}<th>Total</th><th>Hora</th><th>Recibido por (nombre y firma)</th></tr></thead><tbody>
+    ${emps.map((e,i)=>{const x=r[e.cod];return `<tr><td class="big">${i+1}</td><td style="text-align:left"><b>${esc(e.n)}</b><br>${esc(e.dir)}</td>${P.map(k=>`<td class="big">${x[k]||'–'}</td>`).join('')}<td class="big">${tot(x)}</td><td style="width:60px"></td><td style="width:200px"></td></tr>`}).join('')}
+    <tr class="tot"><td></td><td style="text-align:left">Total a repartir</td>${P.map(k=>`<td>${T[k]}</td>`).join('')}<td>${tot(T)}</td><td></td><td></td></tr></tbody></table></div>`;
+  $('cmPagina').textContent='@media print{@page{size:landscape;margin:10mm}}';
+  setTimeout(()=>window.print(),50);
+};
+
 // ---------- Comanda para imprimir ----------
-$('imprimir').onclick=()=>{
+function imprimirComanda(soloEmp){
   const formato=document.querySelector('[name=cmFormato]:checked').value,tipo=document.querySelector('[name=cmTipo]:checked').value;
   const que=document.querySelector('[name=cmQue]:checked').value;
-  const delTurno=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno));
-  const list=que==='nuevo'?delTurno.filter(p=>!p.impreso):delTurno,r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
+  const delTurno=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno)&&(!soloEmp||p.emp===soloEmp));
+  const nuevos=delTurno.filter(p=>!p.impreso),list=soloEmp?(nuevos.length?nuevos:delTurno):(que==='nuevo'?nuevos:delTurno),r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
   if(!emps.length){toast(que==='nuevo'?'No hay pedidos nuevos por imprimir en este turno':'No hay pedidos en este turno para imprimir');return}
-  const yaImp=new Set(que==='nuevo'?delTurno.filter(p=>p.impreso).map(p=>p.emp):[]);
+  const yaImp=new Set((soloEmp?nuevos.length:que==='nuevo')?delTurno.filter(p=>p.impreso).map(p=>p.emp):[]);
   pendMarcar=list.filter(p=>!p.impreso).map(p=>p.id);
   emps.forEach(e=>P.forEach(k=>T[k]+=r[e.cod][k]));
   const NM={};list.forEach(p=>P.forEach(k=>{const a=itemsDe(p,k);if(a.length)((NM[p.emp]=NM[p.emp]||{})[k]=(NM[p.emp]||{})[k]||[]).push(...a)}));
-  const ahora=new Date(),tTxt=(turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')')+(que==='nuevo'?' · solo pedidos nuevos':' · reimpresión completa');
+  const ahora=new Date(),tTxt=(turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')')+(soloEmp?(nuevos.length?' · pedido nuevo':' · reimpresión'):(que==='nuevo'?' · solo pedidos nuevos':' · reimpresión completa'));
   const cab=`<h1>Gastro Service · Comanda</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · impresa ${hm(minDe(ahora))}</div>`;
   let empAct='';const lineaN=(k,n)=>{const a=(NM[empAct]||{})[k]||[],sin=n-a.length;
     return `<div class="plt"><div class="pq"><span class="chk"></span><b>${n} × ${esc(C.menu[k])}</b></div>${a.length?`<ol class="lst">${a.map(v=>`<li>${esc(v.n||'Sin nombre')}${v.t?` <span class="nota">– ${esc(v.t)}</span>`:''}</li>`).join('')}</ol>`:''}${a.length&&sin>0?`<div class="noms">+ ${sin} sin nombre ni nota</div>`:''}</div>`};
@@ -814,7 +833,8 @@ $('imprimir').onclick=()=>{
   $('comanda').className=formato==='ticket'?'tk':'';$('comanda').innerHTML=h;
   $('cmPagina').textContent=formato==='ticket'?'@media print{@page{size:80mm auto;margin:3mm}#comanda{width:74mm}}':'@media print{@page{margin:12mm}}';
   setTimeout(()=>{window.print();if(pendMarcar.length){$('confTxt').textContent='¿Se imprimió bien? Se marcarán '+pendMarcar.length+(pendMarcar.length===1?' pedido':' pedidos')+' como impresos, para que no vuelvan a salir en "Solo lo nuevo". Seguirán en el historial del día.';$('confImp').classList.remove('hide')}},50);
-};
+}
+$('imprimir').onclick=()=>imprimirComanda(null);
 let pendMarcar=[];
 async function marcarImpresos(){const ids=pendMarcar.slice();if(!ids.length)return;
   const w=writeBatch(db),quien=(auth.currentUser.email||'').split('@')[0];ids.forEach(id=>w.update(doc(db,'pedidos',id),{impreso:serverTimestamp(),impresoPor:quien}));
@@ -887,7 +907,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230114449';
+const VERSION='20261230114917';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
