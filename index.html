@@ -884,6 +884,8 @@ function imprimirComanda(soloEmp,auto){
 }
 $('imprimir').onclick=()=>imprimirComanda(null);
 $('autoImp').checked=autoOn();
+try{const f=localStorage.getItem('gsFormato');if(f){const r=document.querySelector(`[name=cmFormato][value="${f}"]`);if(r)r.checked=true}}catch(_){}
+document.querySelectorAll('[name=cmFormato]').forEach(r=>r.addEventListener('change',()=>{try{localStorage.setItem('gsFormato',r.value)}catch(_){}}));
 $('autoImp').onchange=e=>{try{localStorage.setItem('gsAutoImp',e.target.checked?'1':'0')}catch(_){}
   toast(e.target.checked?'Impresión automática activada en este computador':'Impresión automática desactivada en este computador')};
 
@@ -993,7 +995,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230125245';
+const VERSION='20261230132255';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
