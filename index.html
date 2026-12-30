@@ -815,14 +815,14 @@ $('hojaRep').onclick=()=>{
 function imprimirComanda(soloEmp,auto){
   const formato=document.querySelector('[name=cmFormato]:checked').value,tipo=document.querySelector('[name=cmTipo]:checked').value;
   const que=document.querySelector('[name=cmQue]:checked').value;
-  const delTurno=PEDS.filter(p=>!p.anulado&&(turno===0||tuPed(p)===turno)&&(!soloEmp||p.emp===soloEmp));
+  const delTurno=PEDS.filter(p=>!p.anulado&&(auto||turno===0||tuPed(p)===turno)&&(!soloEmp||p.emp===soloEmp));
   const nuevos=delTurno.filter(p=>!p.impreso),list=soloEmp?(nuevos.length?nuevos:delTurno):(que==='nuevo'?nuevos:delTurno),r=sumar(list),T={A:0,B:0,C:0},emps=EMPS.filter(e=>r[e.cod]);
   if(!emps.length){toast(que==='nuevo'?'No hay pedidos nuevos por imprimir en este turno':'No hay pedidos en este turno para imprimir');return}
   const yaImp=new Set((soloEmp?nuevos.length:que==='nuevo')?delTurno.filter(p=>p.impreso).map(p=>p.emp):[]);
   pendMarcar=list.filter(p=>!p.impreso).map(p=>p.id);
   emps.forEach(e=>P.forEach(k=>T[k]+=r[e.cod][k]));
   const NM={};list.forEach(p=>P.forEach(k=>{const a=itemsDe(p,k);if(a.length)((NM[p.emp]=NM[p.emp]||{})[k]=(NM[p.emp]||{})[k]||[]).push(...a)}));
-  const ahora=new Date(),tTxt=(turno===0?'Todo el día':'Turno '+turno+' (corte '+C.cortes[turno-1]+')')+(soloEmp?(nuevos.length?' · pedido nuevo':' · reimpresión'):(que==='nuevo'?' · solo pedidos nuevos':' · reimpresión completa'));
+  const tuA=auto&&list.length?tuPed(list[0]):turno,ahora=new Date(),tTxt=(tuA===0?'Todo el día':'Turno '+tuA+' (corte '+C.cortes[tuA-1]+')')+(soloEmp?(nuevos.length?' · pedido nuevo':' · reimpresión'):(que==='nuevo'?' · solo pedidos nuevos':' · reimpresión completa'));
   const cab=`<h1>Gastro Service · Comanda</h1><div class="sub">${esc(fL.format(ahora))} · ${esc(tTxt)} · impresa ${hm(minDe(ahora))}</div>`;
   let empAct='';const lineaN=(k,n)=>{const a=(NM[empAct]||{})[k]||[],sin=n-a.length;
     return `<div class="plt"><div class="pq"><span class="chk"></span><b>${n} × ${esc(C.menu[k])}</b></div>${a.length?`<ol class="lst">${a.map(v=>`<li>${esc(v.n||'Sin nombre')}${v.t?` <span class="nota">– ${esc(v.t)}</span>`:''}</li>`).join('')}</ol>`:''}${a.length&&sin>0?`<div class="noms">+ ${sin} sin nombre ni nota</div>`:''}</div>`};
@@ -920,7 +920,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230115319';
+const VERSION='20261230115332';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
