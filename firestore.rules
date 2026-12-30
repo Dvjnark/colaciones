@@ -53,6 +53,12 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Lista de nombres de empresas para el teléfono de mesas (sin claves)
+    match /listas/{id} {
+      allow read: if staff();
+      allow write: if admin();
+    }
+
     match /admins/{uid} {
       allow read: if signed() && request.auth.uid == uid;
       allow write: if false;
