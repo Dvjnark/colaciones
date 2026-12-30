@@ -345,6 +345,30 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
 .mXr .cnt b{text-align:center}.mXr .cnt button{min-height:36px;padding:0}
 .platosEd select{min-height:44px;font:inherit;border:1.5px solid var(--ln);border-radius:12px;background:#fff;padding:0 10px;width:100%}
 .platosEd small{grid-column:2;color:var(--mute);font-weight:700;margin-top:-8px}
+/* ---- Selector de productos (garzona) ---- */
+.pkTop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);padding:8px 0}
+.pkTop input{min-height:44px}
+.pkTabs{position:sticky;top:60px;z-index:3;display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--ln);scrollbar-width:none}
+.pkTabs::-webkit-scrollbar{display:none}
+.pkTabs button{flex:0 0 auto;border:0;border-radius:0;background:transparent;min-height:44px;padding:0 14px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+.pkTabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--t)}
+.pkList{display:grid;gap:8px;padding:10px 0 150px}
+.pkCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--ln);border-radius:14px;padding:10px 12px}
+.pkCard.on{border-color:var(--t);box-shadow:0 0 0 2px rgba(176,122,18,.18)}
+.pkCard b{font-size:16px}.pkCard small{display:block;color:var(--mute);font-weight:700;font-size:12px}
+.pkCard .pr{font-weight:700;color:var(--t2)}
+.pkCard .pkNota{margin-top:6px;min-height:38px;font-size:14px}
+.letra.mini{width:24px;height:24px;font-size:13px;border-radius:7px;display:inline-grid;place-items:center;margin-right:6px;vertical-align:2px}
+.pkCtl{display:flex;align-items:center;gap:8px}.pkCtl b{min-width:22px;text-align:center;font-size:18px}
+.pkCtl button{width:44px;min-height:44px;padding:0;border-radius:50%;font-size:22px}
+.pkCtl .mas{background:var(--pl);border-color:var(--pl)}
+.pkBar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--bg);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+@media(min-width:900px){.pkBar{left:250px}}
+.pkBar .pri{min-height:52px;font-size:17px}
+.vacioM{text-align:center;padding:18px;border:1.5px dashed var(--ln);border-radius:14px;color:var(--mute)}
+.adic{width:100%;margin-top:10px;min-height:48px;border-style:dashed;font-weight:800;color:var(--ink)}
+.mAcc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.mAcc button{min-height:48px;font-weight:800;color:var(--t2)}
+.cerrarM{width:100%;margin-top:8px;min-height:48px;background:#fbecc9;border-color:#f1d9a0;color:#7a3b06;font-weight:800}
 /* ---- Mesas del local ---- */
 .mGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .mBtn{min-height:96px;display:grid;align-content:center;justify-items:center;gap:2px;border-radius:16px;border:2px solid var(--ln);background:#fff;padding:8px}
@@ -640,7 +664,7 @@ const ETQ={A:'Menú A (empresas)',B:'Menú B (empresas)',C:'Hipocalórico (empre
 const precioDe=k=>{const pr=prodId((C.menuId||{})[k]);return pr?Number(pr.precio)||0:Number((C.precios||{})[k])||0};
 const plata=n=>'$'+Math.round(n||0).toLocaleString('es-CL');
 const idMesa=n=>String(n).padStart(2,'0');
-let CAT=null,catF='fav',catQ='',mX={},LISTA=null,empsOk=false,mCobro='',MESAS={},CMS=[],VENTAS=[],mesaSel=null,mDraft={A:0,B:0,C:0,D:0},mNota={A:'',B:'',C:'',D:''},primeroCM=true;
+let CAT=null,catF='fav',catQ='',mX={},mPick=false,mTab='menu',mQ='',mSel={},mNotaSel={},LISTA=null,empsOk=false,mCobro='',MESAS={},CMS=[],VENTAS=[],mesaSel=null,mDraft={A:0,B:0,C:0,D:0},mNota={A:'',B:'',C:'',D:''},primeroCM=true;
 let miBeb=false,draftB={A:[],B:[],C:[]},bebTodas={A:'jugo',B:'jugo',C:'jugo'},logF='pend',draftN={A:[],B:[],C:[]},draftT={A:[],B:[],C:[]},abiertos={},C=structuredClone(DEF),cortesEd=null,rol=null,miCod=null,EMPS=[],PEDS=[],turno=1,draft={A:0,B:0,C:0},subs=[],HOY=fecha(new Date()),per=7,tabA='hoy',tabE='pedir';
 const turnoDe=t=>t<m(C.abre)?-1:C.cortes.findIndex(c=>t<=m(c))+1;
 const tPed=p=>p.createdAt?minDe(p.createdAt.toDate()):minDe(new Date());
@@ -1004,7 +1028,7 @@ function escucharMesas(esAdmin){
       if(c.impreso)return;
       if(primeroCM){if(autoOn()&&Date.now()-tsMs(c.createdAt)<30*60000)encolarImp('M:'+c.id);return}
       if(autoOn())encolarImp('M:'+c.id);
-      const t='Mesa '+c.mesa+(c.tipo==='cuenta'?' pide la cuenta':' · '+c.items.map(x=>x.c+' '+x.nom).join(', '));
+      const t='Mesa '+c.mesa+(c.tipo==='cuenta'?' · '+(c.titulo||'cuenta'):' · '+c.items.map(x=>x.c+' '+x.nom).join(', '));
       sonar();notificar('Mesas · Gastro Service',t,'mesa-'+c.id);toast(t)})}
     primeroCM=false;if(tabA==='mesas')pintarMesas();pintarMLog()}));
   subs.push(onSnapshot(query(collection(db,'ventasMesa'),where('fecha','==',HOY)),s=>{VENTAS=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));pintarMLog();if(tabA==='mesas'&&mesaSel===null)pintarMesas()}));
@@ -1021,13 +1045,13 @@ function syncLista(){if(rol!=='admin'||!empsOk||LISTA===null)return;const l=EMPS
 function pintarMLog(){if(rol!=='admin'||!$('mLog'))return;
   const abiertas=Object.values(MESAS).filter(m=>m.abierta).length,venta=VENTAS.reduce((a,v)=>a+(v.total||0),0),platos=VENTAS.reduce((a,v)=>a+(v.items||[]).reduce((b,x)=>b+x.c,0),0);
   $('mResumen').textContent=`Hoy en el local: ${plata(venta)} en ${VENTAS.length} ${VENTAS.length===1?'mesa cerrada':'mesas cerradas'} (${platos} platos) · ${abiertas} ${abiertas===1?'mesa abierta':'mesas abiertas'} ahora.`;
-  $('mLog').innerHTML=CMS.slice(0,30).map(c=>`<li><span class="pill ${c.impreso?'t2':'t1'}">${hTs(c.createdAt)}</span><div><b>Mesa ${esc(c.mesa)}</b> · ${c.tipo==='cuenta'?'Cuenta '+plata(c.total):'Cocina'+(c.ronda>1?' (adicional)':'')+': '+esc(c.items.map(x=>x.c+' × '+x.nom+(x.nota?' – '+x.nota:'')).join(', '))}<br><small class="note">${c.impreso?'Impresa '+hTs(c.impreso):'Sin imprimir'} · ${esc(c.garzon||'')}</small></div><button class="chico" data-impm="${c.id}">${c.impreso?'Reimprimir':'Imprimir'}</button></li>`).join('')||'<li class="note" style="display:block">Todavía no hay pedidos de mesas hoy.</li>'}
+  $('mLog').innerHTML=CMS.slice(0,30).map(c=>`<li><span class="pill ${c.impreso?'t2':'t1'}">${hTs(c.createdAt)}</span><div><b>Mesa ${esc(c.mesa)}</b> · ${c.tipo==='cuenta'?(c.titulo||'Cuenta')+' '+plata(c.total):'Cocina'+(c.ronda>1?' (adicional)':'')+': '+esc(c.items.map(x=>x.c+' × '+x.nom+(x.nota?' – '+x.nota:'')).join(', '))}<br><small class="note">${c.impreso?'Impresa '+hTs(c.impreso):'Sin imprimir'} · ${esc(c.garzon||'')}</small></div><button class="chico" data-impm="${c.id}">${c.impreso?'Reimprimir':'Imprimir'}</button></li>`).join('')||'<li class="note" style="display:block">Todavía no hay pedidos de mesas hoy.</li>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-impm]');if(b)imprimirMesa(b.dataset.impm,false)});
 
 function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return;
   const ahora=new Date();let h;
   if(c.tipo==='cuenta'){
-    h=`<div class="cm"><h1>Gastro Service</h1><div class="sub">${esc(fL.format(ahora))} · ${hm(minDe(ahora))}</div><div class="mesaG">CUENTA · MESA ${esc(c.mesa)}</div>
+    h=`<div class="cm"><h1>Gastro Service</h1><div class="sub">${esc(fL.format(ahora))} · ${hm(minDe(ahora))}</div><div class="mesaG">${esc((c.titulo||"Cuenta").toUpperCase())} · MESA ${esc(c.mesa)}</div>
       <div class="sub">Atendió: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
       ${c.items.map(x=>`<div class="mlin">${x.c} × ${esc(x.nom)}<span class="pr">${x.emp?'$0':plata(x.c*x.pu)}</span>${x.emp?`<div class="sub" style="margin:0">Colación de ${esc(x.empN)} (no se cobra aquí)</div>`:''}</div>`).join('')}
       <div class="totG">TOTAL: ${plata(c.total)}</div><div class="sub" style="margin-top:8px">Documento sin validez tributaria</div></div>`;
@@ -1066,41 +1090,31 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
       try{await setDoc(doc(db,'mesas',mesaSel),{n:num,abierta:true,personas:pers,garzon:gar,cliente:$('mCli').value.trim(),emp:tipo,empN:tipo?nomLista(tipo):'',abre:serverTimestamp(),fecha:HOY,items:[],ronda:0});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''}}catch(e){toast('No se pudo abrir: '+e.code)}};
     return}
   const its=itemsMesa(m),sinEnv=its.filter(x=>!x.r),cms=CMS.filter(c=>c.mesa===num);
-  const prods=PL.filter(k=>k!=='D'||((C.local||{}).D||'').trim());
-  box.innerHTML=`<div class="mCab"><button class="chico" data-volver>← Todas las mesas</button><h2>Mesa ${num}</h2><span class="pill t1">Abierta desde ${hTs(m.abre)}</span>${m.emp?`<span class="pill t0">Empresa: ${esc(m.empN||nomLista(m.emp))}</span>`:''}</div>
+  if(mPick){pintarPicker(box,m,num);return}
+  box.innerHTML=`<div class="mCab"><button class="chico" data-volver>← Mesas</button><h2>Mesa ${num}</h2><span class="pill t1">Ocupada · desde ${hTs(m.abre)}</span>${m.emp?`<span class="pill t0">Empresa: ${esc(m.empN||nomLista(m.emp))}</span>`:''}</div>
     <div class="card"><div class="mDatos">
       <label>Personas<input id="mPers" type="number" min="1" max="40" inputmode="numeric" value="${m.personas||1}"></label>
       <label>Garzón/a<input id="mGar" value="${esc(m.garzon||'')}"></label>
       <label>Cliente<input id="mCli" value="${esc(m.cliente||'')}" placeholder="Opcional"></label></div></div>
-    <div class="card" style="margin-top:14px"><h3>Agregar productos</h3><p class="note">Menú del día arriba y, más abajo, el resto de la carta disponible hoy. Elige cantidades y aprieta "Agregar al pedido".</p>
-      <div class="mProd">${prods.map(k=>`<div class="mP"><div class="top"><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k==='C'?'H':k}</span><div><b>${esc(nomPL(k))}</b><div class="note" style="font-size:12px">${ETQ[k]}</div><div class="precio">${precioDe(k)?plata(precioDe(k)):'Sin precio'}</div></div></div>
-        <div class="cnt"><button data-mm="${k}" aria-label="Quitar uno">−</button><b>${mDraft[k]}</b><button data-mp="${k}" aria-label="Agregar uno">+</button></div>
-        <input data-mn="${k}" value="${esc(mNota[k])}" placeholder="Nota (ej. sin arveja)"></div>`).join('')}</div>
-      ${(()=>{const ids=new Set(Object.values(C.menuId||{}).map(String)),X=favs().filter(x=>!ids.has(String(x.id))),G={};X.forEach(x=>(G[x.cat||'Otros']=G[x.cat||'Otros']||[]).push(x));
-        return X.length?`<div class="mX" style="margin-top:14px"><b>Otros productos disponibles hoy</b>${Object.keys(G).sort((a,b)=>(a==='Platos'?-1:b==='Platos'?1:a.localeCompare(b))).map(c=>`<div class="mXg"><h4>${esc(c)}</h4>${G[c].map(x=>`<div class="mXr"><div><b>${esc(cap(x.nom))}</b> <span class="precio" style="color:var(--t2);font-weight:800">${plata(x.precio)}</span></div><div class="cnt"><button data-xm="${esc(x.id)}" aria-label="Quitar uno">−</button><b>${mX[x.id]||0}</b><button data-xp="${esc(x.id)}" aria-label="Agregar uno">+</button></div></div>`).join('')}</div>`).join('')}</div>`:''})()}
-      <label style="margin-top:12px">¿Quién consume estos platos?<select id="mCobro" class="selM"><option value="">Cliente particular (paga en el local)</option>${listaEmp().map(e=>`<option value="${esc(e.cod)}" ${mCobro===e.cod?'selected':''}>Empresa: ${esc(e.n)} (colación, no paga aquí)</option>`).join('')}</select></label>
-      <div class="acts"><button class="pri" id="mAgregar" ${PL.some(k=>mDraft[k])||Object.values(mX).some(v=>v>0)?'':'disabled'}>Agregar al pedido</button></div></div>
     <div class="card" style="margin-top:14px"><h3>Pedido de la mesa</h3>
-      <ul class="mLin">${its.map((x,i)=>`<li><div><b>${x.c} × ${esc(x.nom)}</b>${x.nota?` <span class="note">– ${esc(x.nota)}</span>`:''}<br><span class="tag ${x.r?'ok':'sin'}">${x.r?'En cocina'+(x.r>1?' · adicional':''):'Sin enviar'}</span>${x.emp?` <span class="tag emp">Empresa: ${esc(x.empN)} · no paga</span>`:''}</div><b>${x.emp?'$0':plata(x.c*x.pu)}</b>${x.r?'<span></span>':`<button class="chico" data-mq="${i}">Quitar</button>`}</li>`).join('')||'<li class="note" style="display:block">Todavía no hay productos.</li>'}</ul>
-      <div class="mTot"><span>Total a pagar</span><span>${plata(totMesa(m))}</span></div>${its.some(x=>x.emp)?`<p class="note" style="margin:4px 0 0">${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)} ${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)===1?'colación':'colaciones'} de empresa servidas en la mesa (no se cobran aquí; al cerrar la mesa se suman a los pedidos de su empresa).</p>`:''}
-      <div class="acts"><button class="pri" id="mEnviar" ${sinEnv.length?'':'disabled'}>Enviar a cocina e imprimir${sinEnv.length?' ('+sinEnv.reduce((a,x)=>a+x.c,0)+')':''}</button>
-        <button id="mCuenta" ${its.some(x=>x.r)?'':'disabled'}>Imprimir cuenta</button><button id="mCerrar">Cerrar mesa</button></div>
-      <div class="mEst">${cms.slice(0,6).map(c=>`<div>${hTs(c.createdAt)} · ${c.tipo==='cuenta'?'Cuenta':'Comanda'+(c.ronda>1?' adicional':'')}: ${c.impreso?'impresa ✓':'<span class="esp">esperando impresora…</span>'}</div>`).join('')}
+      ${its.length?`<ul class="mLin">${its.map((x,i)=>`<li><div><b>${x.c} × ${esc(x.nom)}</b>${x.nota?` <span class="note">– ${esc(x.nota)}</span>`:''}<br><span class="tag ${x.r?'ok':'sin'}">${x.r?'En cocina'+(x.r>1?' · adicional':''):'Sin enviar'}</span>${x.emp?` <span class="tag emp">Empresa: ${esc(x.empN)} · no paga</span>`:''}</div><b>${x.emp?'$0':plata(x.c*x.pu)}</b>${x.r?'<span></span>':`<button class="chico" data-mq="${i}">Quitar</button>`}</li>`).join('')}</ul>`
+        :`<div class="vacioM"><b>Sin productos agregados</b></div>`}
+      <button class="adic" data-pick>+ Adicionar productos</button>
+      <div class="mTot"><span>Total a pagar</span><span>${plata(totMesa(m))}</span></div>${its.some(x=>x.emp)?`<p class="note" style="margin:4px 0 0">${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)} de empresa servidas en la mesa (no se cobran aquí; al cerrar la mesa se suman a los pedidos de su empresa).</p>`:''}
+      <div class="acts"><button class="pri" id="mEnviar" ${sinEnv.length?'':'disabled'}>Enviar a cocina e imprimir${sinEnv.length?' ('+sinEnv.reduce((a,x)=>a+x.c,0)+')':''}</button></div>
+      <div class="mAcc"><button id="mPre" ${its.some(x=>x.r)?'':'disabled'}>🖨 Pre-cuenta</button><button id="mCta" ${its.some(x=>x.r)?'':'disabled'}>🧾 Cuenta</button></div>
+      <button class="cerrarM" id="mCerrar">Cerrar mesa</button>
+      <div class="mEst">${cms.slice(0,6).map(c=>`<div>${hTs(c.createdAt)} · ${c.tipo==='cuenta'?(c.titulo||'Cuenta'):'Comanda'+(c.ronda>1?' adicional':'')}: ${c.impreso?'impresa ✓':'<span class="esp">esperando impresora…</span>'}</div>`).join('')}
         ${cms.some(c=>!c.impreso&&Date.now()-tsMs(c.createdAt)>60000)?'<div class="esp">Hace más de un minuto que no se imprime. Revisa que el computador del local tenga la app abierta con la impresión automática activada.</div>':''}</div></div>`;
   const guardarDatos=async()=>{try{await updateDoc(doc(db,'mesas',mesaSel),{personas:Math.max(1,parseInt($('mPers').value)||1),garzon:$('mGar').value.trim(),cliente:$('mCli').value.trim()})}catch(e){toast('No se pudo guardar: '+e.code)}};
   ['mPers','mGar','mCli'].forEach(i=>$(i).onchange=guardarDatos);
-  box.querySelectorAll('[data-mn]').forEach(i=>i.oninput=()=>mNota[i.dataset.mn]=i.value);
-  $('mCobro').onchange=e=>mCobro=e.target.value;
-  $('mAgregar').onclick=async()=>{const ce=$('mCobro').value,nuevos=PL.filter(k=>mDraft[k]).map(k=>({k,nom:nomPL(k),c:mDraft[k],pu:precioDe(k),nota:(mNota[k]||'').trim().slice(0,80),r:0,emp:ce,empN:ce?nomLista(ce):''}));
-    const extras=Object.entries(mX).filter(([,v])=>v>0).map(([id,c])=>{const pr=prodId(id)||{nom:id,precio:0};return {k:'p'+id,nom:cap(pr.nom),c,pu:Number(pr.precio)||0,nota:'',r:0,emp:'',empN:''}});
-    if(ce&&extras.length)toast('Los productos extra quedan como cobro en el local; a la empresa solo se le cargan los menús del día.');
-    nuevos.push(...extras);
-    try{await updateDoc(doc(db,'mesas',mesaSel),{items:[...its,...nuevos]});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};mX={};toast('Agregado. Envíalo a cocina cuando esté listo.')}catch(e){toast('No se pudo agregar: '+e.code)}};
   $('mEnviar').onclick=async()=>{const r=(m.ronda||0)+1,env=its.filter(x=>!x.r);if(!env.length)return;$('mEnviar').disabled=true;
     try{const w=writeBatch(db);w.set(doc(collection(db,'comandasMesa')),{tipo:'cocina',mesa:num,fecha:HOY,ronda:r,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,nota:x.nota||'',empN:x.empN||''})),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});
       w.update(doc(db,'mesas',mesaSel),{items:its.map(x=>x.r?x:{...x,r}),ronda:r});await w.commit();toast('Enviado a cocina. Se imprime en el local.')}catch(e){toast('No se pudo enviar: '+e.code);$('mEnviar').disabled=false}};
-  $('mCuenta').onclick=async()=>{if(sinEnv.length&&!confirmarBtn($('mCuenta'),'Hay productos sin enviar. ¿Imprimir igual?'))return;
-    const env=its.filter(x=>x.r);try{await addDoc(collection(db,'comandasMesa'),{tipo:'cuenta',mesa:num,fecha:HOY,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,pu:x.pu,emp:x.emp||'',empN:x.empN||''})),total:env.reduce((a,x)=>a+pagaLin(x),0),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});toast('Cuenta enviada a la impresora del local.')}catch(e){toast('No se pudo: '+e.code)}};
+  const imprimirCuenta=async titulo=>{const env=its.filter(x=>x.r);
+    try{await addDoc(collection(db,'comandasMesa'),{tipo:'cuenta',titulo,mesa:num,fecha:HOY,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,pu:x.pu,emp:x.emp||'',empN:x.empN||''})),total:env.reduce((a,x)=>a+pagaLin(x),0),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});toast(titulo+' enviada a la impresora del local.')}catch(e){toast('No se pudo: '+e.code)}};
+  $('mPre').onclick=()=>{if(sinEnv.length&&!confirmarBtn($('mPre'),'Hay productos sin enviar. ¿Imprimir igual?'))return;imprimirCuenta('Pre-cuenta')};
+  $('mCta').onclick=()=>{if(sinEnv.length&&!confirmarBtn($('mCta'),'Hay productos sin enviar. ¿Imprimir igual?'))return;imprimirCuenta('Cuenta')};
   $('mCerrar').onclick=async()=>{if(sinEnv.length){toast('Hay productos sin enviar: envíalos a cocina o quítalos antes de cerrar.');return}
     if(!confirmarBtn($('mCerrar'),'¿Cerrar la mesa '+num+'?'))return;
     const env=its.filter(x=>x.r);
@@ -1109,10 +1123,40 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
       Object.entries(porEmp).forEach(([cod,it])=>{const e=listaEmp().find(z=>z.cod===cod)||{};w.set(doc(collection(db,'pedidos')),{emp:cod,uid:e.uid||'',fecha:HOY,tu:'Local',it,menu:{...C.menu,D:nomPL('D')},createdAt:serverTimestamp(),origen:'mesa',mesa:num,garzon:m.garzon||''})});
       w.set(doc(db,'mesas',mesaSel),{n:num,abierta:false});await w.commit();toast('Mesa '+num+' cerrada'+(env.length?' · '+plata(env.reduce((a,x)=>a+pagaLin(x),0)):''));mesaSel=null;pintarMesas()}catch(e){toast('No se pudo cerrar: '+e.code)}};
 }
+function pintarPicker(box,m,num){
+  const ids=new Set(Object.values(C.menuId||{}).map(String));
+  const menuIt=PL.filter(k=>k!=='D'||((C.local||{}).D||'').trim()).map(k=>({key:k,nom:nomPL(k),precio:precioDe(k),cat:'menu',sub:ETQ[k],letra:k==='C'?'H':k,col:k==='D'?COLD:COL[k]}));
+  const favIt=favs().filter(x=>!ids.has(String(x.id))).map(x=>({key:'p'+x.id,nom:cap(x.nom),precio:Number(x.precio)||0,cat:x.cat||'Otros'}));
+  const cats=[...new Set(favIt.map(x=>x.cat))].sort((a,b)=>(a==='Platos'?-1:b==='Platos'?1:a.localeCompare(b)));
+  const tabsP=[['menu','Menú del día'],...cats.map(c=>[c,c])];if(!tabsP.some(t=>t[0]===mTab))mTab='menu';
+  const q=mQ.trim().toLowerCase(),todo=[...menuIt,...favIt];
+  const lista=q?todo.filter(x=>x.nom.toLowerCase().includes(q)):todo.filter(x=>x.cat===mTab);
+  const nSel=Object.values(mSel).reduce((a,v)=>a+v,0),tSel=todo.reduce((a,x)=>a+(mSel[x.key]||0)*x.precio,0);
+  box.innerHTML=`<div class="pkTop"><button class="chico" data-pkback aria-label="Volver">←</button><input type="search" id="pkQ" placeholder="Buscar producto" value="${esc(mQ)}"></div>
+    <div class="pkTabs" role="tablist">${tabsP.map(([v,t])=>`<button role="tab" data-pkt="${esc(v)}" aria-selected="${!q&&mTab===v}">${esc(t)}</button>`).join('')}</div>
+    <div class="pkList">${lista.map(x=>{const n=mSel[x.key]||0;return `<div class="pkCard ${n?'on':''}"><div>${x.letra?`<span class="letra mini" style="--c:${x.col}">${x.letra}</span>`:''}<b>${esc(x.nom)}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}<div class="pr">${plata(x.precio)}</div>
+      ${n?`<input class="pkNota" data-pkn="${esc(x.key)}" value="${esc(mNotaSel[x.key]||'')}" placeholder="Nota (opcional)">`:''}</div>
+      <div class="pkCtl">${n?`<button data-pkm="${esc(x.key)}" aria-label="Quitar uno">−</button><b>${n}</b>`:''}<button data-pkp="${esc(x.key)}" class="mas" aria-label="Agregar uno">+</button></div></div>`}).join('')||`<p class="note" style="padding:12px">${q?'No hay productos con ese nombre entre los disponibles hoy.':'No hay productos disponibles en esta pestaña.'}</p>`}</div>
+    <div class="pkBar">${listaEmp().length?`<select id="pkCobro" class="selM"><option value="">Cliente particular (paga en el local)</option>${listaEmp().map(e=>`<option value="${esc(e.cod)}" ${mCobro===e.cod?'selected':''}>Empresa: ${esc(e.n)} (no paga aquí)</option>`).join('')}</select>`:''}
+      <button class="pri" id="pkOk" ${nSel?'':'disabled'}>Confirmar${nSel?' · '+nSel+' · '+plata(tSel):''}</button></div>`;
+  const qi=$('pkQ');qi.oninput=e=>{mQ=e.target.value;const pos=e.target.selectionStart;pintarMesas();const n=$('pkQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}};
+  box.querySelectorAll('[data-pkn]').forEach(i=>i.oninput=()=>mNotaSel[i.dataset.pkn]=i.value);
+  if($('pkCobro'))$('pkCobro').onchange=e=>mCobro=e.target.value;
+  $('pkOk').onclick=async()=>{const ce=$('pkCobro')?$('pkCobro').value:'',its=itemsMesa(MESAS[mesaSel]);
+    const nuevos=todo.filter(x=>mSel[x.key]).map(x=>{const esMenu=x.cat==='menu';const e=esMenu?ce:'';return {k:esMenu?x.key:x.key,nom:x.nom,c:mSel[x.key],pu:x.precio,nota:(mNotaSel[x.key]||'').trim().slice(0,80),r:0,emp:e,empN:e?nomLista(e):''}});
+    if(ce&&nuevos.some(x=>!PL.includes(x.k)))toast('A la empresa solo se le cargan los menús del día; lo demás queda como cobro en el local.');
+    $('pkOk').disabled=true;
+    try{await updateDoc(doc(db,'mesas',mesaSel),{items:[...its,...nuevos]});mSel={};mNotaSel={};mQ='';mPick=false;pintarMesas();scrollTo(0,0);toast('Agregado al pedido. Envíalo a cocina cuando esté listo.')}catch(e){toast('No se pudo agregar: '+e.code);$('pkOk').disabled=false}};
+}
 function confirmarBtn(b,txt){if(b.dataset.conf==='1'){b.dataset.conf='';return true}const t=b.textContent;b.dataset.conf='1';b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.dataset.conf='';b.textContent=t}},4000);return false}
 $('mesasBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.mesa){mesaSel=t.dataset.mesa;mX={};mCobro=(MESAS[mesaSel]||{}).emp||'';mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};pintarMesas();scrollTo(0,0)}
-  else if('volver' in t.dataset){mesaSel=null;pintarMesas();scrollTo(0,0)}
+  if(t.dataset.mesa){mesaSel=t.dataset.mesa;mX={};mPick=false;mSel={};mNotaSel={};mQ='';mTab='menu';mCobro=(MESAS[mesaSel]||{}).emp||'';mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};pintarMesas();scrollTo(0,0)}
+  else if('volver' in t.dataset){mesaSel=null;mPick=false;pintarMesas();scrollTo(0,0)}
+  else if('pick' in t.dataset){mPick=true;mSel={};mNotaSel={};mQ='';pintarMesas();scrollTo(0,0)}
+  else if('pkback' in t.dataset){mPick=false;pintarMesas();scrollTo(0,0)}
+  else if(t.dataset.pkt!==undefined){mTab=t.dataset.pkt;mQ='';pintarMesas()}
+  else if(t.dataset.pkp!==undefined){mSel[t.dataset.pkp]=Math.min(50,(mSel[t.dataset.pkp]||0)+1);pintarMesas()}
+  else if(t.dataset.pkm!==undefined){const k=t.dataset.pkm;mSel[k]=Math.max(0,(mSel[k]||0)-1);if(!mSel[k])delete mSel[k];pintarMesas()}
   else if(t.dataset.xp){mX[t.dataset.xp]=Math.min(50,(mX[t.dataset.xp]||0)+1);pintarMesas()}
   else if(t.dataset.xm){mX[t.dataset.xm]=Math.max(0,(mX[t.dataset.xm]||0)-1);pintarMesas()}
   else if(t.dataset.mp){mDraft[t.dataset.mp]=Math.min(50,mDraft[t.dataset.mp]+1);pintarMesas()}
@@ -1302,7 +1346,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230155028';
+const VERSION='20261230155923';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
