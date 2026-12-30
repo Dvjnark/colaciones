@@ -10,9 +10,17 @@ service cloud.firestore {
       return signed() && exists(/databases/$(database)/documents/empresas/$(cod))
         && get(/databases/$(database)/documents/empresas/$(cod)).data.uid == request.auth.uid;
     }
+    function lector() {
+      return signed() && exists(/databases/$(database)/documents/lectores/$(request.auth.uid));
+    }
     function cant(x) { return x is int && x >= 0 && x <= 500; }
 
     // Lista de administradores: se crea a mano desde la consola
+    // Cuenta de solo lectura para la planilla de Google Sheets
+    match /lectores/{uid} {
+      allow read, write: if false;
+    }
+
     match /admins/{uid} {
       allow read: if signed() && request.auth.uid == uid;
       allow write: if false;
@@ -33,7 +41,7 @@ service cloud.firestore {
 
     // Empresas: cada una solo ve su propia ficha
     match /empresas/{cod} {
-      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow read: if admin() || lector() || (signed() && resource.data.uid == request.auth.uid);
       allow write: if admin();
       // La empresa solo puede marcar que eligió su propia clave
       allow update: if signed() && resource.data.uid == request.auth.uid
@@ -49,7 +57,7 @@ service cloud.firestore {
 
     // Pedidos: la empresa crea los suyos con la hora del servidor; nadie los edita
     match /pedidos/{id} {
-      allow read: if admin() || (signed() && resource.data.uid == request.auth.uid);
+      allow read: if admin() || lector() || (signed() && resource.data.uid == request.auth.uid);
       allow create: if admin() || (
         duenoDe(request.resource.data.emp)
         && request.resource.data.uid == request.auth.uid
