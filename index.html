@@ -72,6 +72,8 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
   .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
   .cm .nota{font-style:italic;font-weight:bold}
+  .cm .mlin{font-size:16px;padding:4px 0;border-bottom:1px dashed #000}.cm .mlin .pr{float:right}
+  .cm .mesaG{font-size:30px;font-weight:bold;border:3px solid #000;text-align:center;padding:4px;margin:4px 0}
   .cm table.rep td{height:46px}
   .cm .bebL{font-size:12px;margin:2px 0 2px 22px;font-weight:bold}
   .cm .bebI{font-size:11px}
@@ -324,6 +326,35 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
 .xls b{font-size:17px}
 .hist{margin-top:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:14px;padding:16px 18px}
 .hist .note{color:#d8d2c8}.hist b{color:var(--g2);font-size:17px}
+/* ---- Mesas del local ---- */
+.mGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.mBtn{min-height:96px;display:grid;align-content:center;justify-items:center;gap:2px;border-radius:16px;border:2px solid var(--ln);background:#fff;padding:8px}
+.mBtn b{font:800 26px Montserrat,sans-serif}.mBtn small{font-size:13px;color:var(--mute);font-weight:700}
+.mBtn.ocu{background:var(--ink);border-color:var(--ink);color:#fff}.mBtn.ocu small{color:var(--g2)}
+.mBtn.pend{border-color:var(--t);box-shadow:0 0 0 3px rgba(176,122,18,.25)}
+.mCab{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mCab h2{font-size:30px}
+.mDatos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.mDatos{grid-template-columns:minmax(0,1fr)}}
+.mProd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.mProd{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.mProd{grid-template-columns:minmax(0,1fr)}}
+.mP{border:1.5px solid var(--ln);border-radius:16px;padding:12px;display:grid;gap:8px;background:#fff}
+.mP .top{display:flex;gap:8px;align-items:flex-start}.mP .top b{font-size:16px;line-height:1.2}
+.mP .precio{font-weight:800;color:var(--t2)}
+.mP .cnt{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:var(--pl);border-radius:12px;padding:4px}
+.mP .cnt b{text-align:center;font-size:22px}.mP .cnt button{min-height:40px;padding:0}
+.mP input{min-height:40px;font-size:15px}
+.mLin{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mLin li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px dashed var(--ln);padding:6px 0}
+.mLin .tag{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--pl);white-space:nowrap}
+.mLin .tag.ok{background:#e4eedb;color:#3d5e20}.mLin .tag.sin{background:#fbecc9;color:#7a5306}
+.mTot{display:flex;justify-content:space-between;align-items:center;font:800 22px Montserrat,sans-serif;margin-top:10px}
+.mEst{font-size:14px;display:grid;gap:4px;margin-top:10px}
+.mEst .esp{color:#9a3b12;font-weight:700}
+.vivoM li{grid-template-columns:auto minmax(0,1fr) auto}
+.precios{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:700px){.precios{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main id="admin" class="hide">
   <nav class="tabs" id="aNav" aria-label="Secciones"><div class="navTop">MENÚ<button type="button" data-cerrar aria-label="Cerrar menú">×</button></div><div class="wrap" id="aTabs"></div></nav>
@@ -370,6 +401,12 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
         <ul class="vivo" id="log"></ul>
       </div>
     </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Mesas del local</h3>
+      <p class="note" style="margin:0" id="mResumen">Lo que piden en el local va aparte de las empresas.</p>
+      <ul class="vivo vivoM" id="mLog"></ul>
+      <div class="acts"><button id="xlsLocal">Excel ventas del local (mes)</button></div>
+    </div>
   </div></section>
 
   <section class="vista hide" id="a-menu"><div class="wrap">
@@ -392,6 +429,20 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
         <div class="reglas" id="reglas"></div>
         <div class="hrs" id="hrs"></div>
         <div class="acts"><button id="addTurno">Agregar turno</button><button class="pri" id="guardarHrs">Guardar horarios</button></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3>Local: plato extra, precios y mesas</h3>
+      <p class="note">Esto lo ve solo la garzona en el teléfono de mesas. Las empresas no ven el plato D ni los precios.</p>
+      <div class="nueva" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+        <label>Plato D (solo en el local)<input id="platoD" placeholder="Ej. Lasaña de carne"></label>
+        <label>Cantidad de mesas<input id="nMesas" type="number" min="1" max="60" inputmode="numeric"></label>
+      </div>
+      <div class="precios" style="margin-top:10px" id="preciosEd"></div>
+      <div class="acts"><button class="pri" id="guardarLocal">Guardar local</button></div>
+      <div class="comandaBox" style="margin-top:16px">
+        <b>Teléfono de mesas</b>
+        <div id="meseroBox" class="note">Cargando…</div>
       </div>
     </div>
     <div class="card">
@@ -418,6 +469,8 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
       </form>
     </div>
   </div></section>
+
+  <section class="vista hide" id="a-mesas"><div class="wrap" id="mesasBox"></div></section>
 
   <section class="vista hide" id="a-rep"><div class="wrap">
     <div class="titulo"><h2 id="repTitle">Cómo va la semana</h2>
@@ -552,10 +605,16 @@ const hm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2
 const diaCorto=f=>new Intl.DateTimeFormat('es-CL',{timeZone:'UTC',weekday:'short',day:'numeric'}).format(new Date(f+'T12:00:00Z'));
 const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>e.style.display='none',t.length>70?9000:3500)};
 const clave=()=>String(Math.floor(100000+Math.random()*900000));
-const ICON={hoy:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',menu:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',emp:'<path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',pedir:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',mios:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/>',cuenta:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>'};
+const ICON={hoy:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',menu:'<path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/>',emp:'<path d="M4 20V8l8-4 8 4v12M9 20v-5h6v5M8 10h.01M12 10h.01M16 10h.01"/>',mesas:'<path d="M4 9h16M6 9v11M18 9v11M8 5h8l2 4H6z"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',pedir:'<path d="M4 11h16M6 11a6 6 0 0 1 12 0M3 15h18l-2 4H5z" />',mios:'<path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/>',cuenta:'<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 
-const DEF={menu:{A:'Plato A',B:'Plato B',C:'Plato C'},abre:'09:00',cortes:['10:55','12:30']};
+const DEF={menu:{A:'Plato A',B:'Plato B',C:'Plato C'},abre:'09:00',cortes:['10:55','12:30'],local:{D:''},precios:{A:0,B:0,C:0,D:0},nMesas:19};
+const PL=['A','B','C','D'],COLD='#6b4a22';
+const nomPL=k=>k==='D'?((C.local||{}).D||'Plato D'):C.menu[k];
+const precioDe=k=>Number((C.precios||{})[k])||0;
+const plata=n=>'$'+Math.round(n||0).toLocaleString('es-CL');
+const idMesa=n=>String(n).padStart(2,'0');
+let MESAS={},CMS=[],VENTAS=[],mesaSel=null,mDraft={A:0,B:0,C:0,D:0},mNota={A:'',B:'',C:'',D:''},primeroCM=true;
 let miBeb=false,draftB={A:[],B:[],C:[]},bebTodas={A:'jugo',B:'jugo',C:'jugo'},logF='pend',draftN={A:[],B:[],C:[]},draftT={A:[],B:[],C:[]},abiertos={},C=structuredClone(DEF),cortesEd=null,rol=null,miCod=null,EMPS=[],PEDS=[],turno=1,draft={A:0,B:0,C:0},subs=[],HOY=fecha(new Date()),per=7,tabA='hoy',tabE='pedir';
 const turnoDe=t=>t<m(C.abre)?-1:C.cortes.findIndex(c=>t<=m(c))+1;
 const tPed=p=>p.createdAt?minDe(p.createdAt.toDate()):minDe(new Date());
@@ -627,6 +686,7 @@ onAuthStateChanged(auth,async u=>{
   vista('cargando');
   try{
     if((await getDoc(doc(db,'admins',u.uid))).exists()){rol='admin';$('quienN').textContent='Administración';iniciarAdmin();return}
+    if((await getDoc(doc(db,'meseros',u.uid))).exists()){rol='mesero';$('quienN').textContent='Mesas del local';iniciarMesero();return}
     const q=await getDocs(query(collection(db,'empresas'),where('uid','==',u.uid)));
     if(q.empty){toast('Esta cuenta no es administración ni empresa. UID: '+u.uid);setTimeout(()=>signOut(auth),9000);return}
     const e=q.docs[0].data();rol='empresa';miCod=e.cod;$('quienN').innerHTML=esc(e.n)+'<br><small>'+esc(e.cod)+'</small>';$('eTitle').textContent='Hola, '+e.n;iniciarEmpresa();
@@ -644,17 +704,19 @@ function tabs(id,lista,act,fn){$(id).innerHTML=lista.map(([k,t])=>`<button data-
   $(id).onclick=e=>{const b=e.target.closest('[data-tab]');if(b){fn(b.dataset.tab);menu(false)}}}
 
 // ---------- Administración ----------
-const TA=[['hoy','Hoy'],['menu','Menú y horarios'],['emp','Empresas'],['rep','Reportes']];
-function irA(k){tabA=k;TA.forEach(([x])=>$('a-'+x).classList.toggle('hide',x!==k));tabs('aTabs',TA,k,irA);if(k==='rep')reportes();if(k==='menu'){cortesEd=null;pintarMenu()}scrollTo(0,0)}
+let TA=[['hoy','Hoy'],['mesas','Mesas del local'],['menu','Menú y horarios'],['emp','Empresas'],['rep','Reportes']];
+function irA(k){tabA=k;document.querySelectorAll('#admin .vista').forEach(x=>x.classList.toggle('hide',x.id!=='a-'+k));if(k==='mesas')pintarMesas();tabs('aTabs',TA,k,irA);if(k==='rep')reportes();if(k==='menu'){cortesEd=null;pintarMenu()}scrollTo(0,0)}
 function iniciarAdmin(){
   vista('admin');$('mesSel').value=HOY.slice(0,7);irA('hoy');
   $('pubWsp').value=PUB.wsp||'';$('pubMail').value=PUB.mail||'';
-  escucharConfig(()=>{pintarHoy();if(tabA==='menu'){cortesEd=null;pintarMenu()}});
+  escucharConfig(()=>{pintarHoy();if(tabA==='menu'){cortesEd=null;pintarMenu()}if(tabA==='mesas')pintarMesas()});
   subs.push(onSnapshot(collection(db,'empresas'),s=>{EMPS=s.docs.map(x=>x.data()).sort((a,b)=>(a.orden??0)-(b.orden??0));pintarHoy();pintarEmps()}));
   let primero=true;
   subs.push(onSnapshot(query(collection(db,'pedidos'),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));
     if(!primero)s.docChanges().forEach(ch=>{if(ch.type==='added'&&!ch.doc.metadata.hasPendingWrites)avisar({id:ch.doc.id,...ch.doc.data({serverTimestamps:'estimate'})})});
     primero=false;pintarHoy()}));
+  escucharMesas(true);
+  escucharMeseros();
   estadoAvisos();
 }
 function pintarHoy(){
@@ -680,6 +742,8 @@ function pintarHoy(){
 function pintarMenu(){
   $('menuEd').innerHTML=P.map(k=>`<label><span class="letra" style="--c:${COL[k]}">${k}</span><input id="menu${k}" value="${esc(C.menu[k])}" aria-label="Plato ${k}"></label>`).join('');
   $('latasIn').value=(C.latas||[]).join(', ');pintarChips();
+  $('platoD').value=(C.local||{}).D||'';$('nMesas').value=C.nMesas||19;
+  $('preciosEd').innerHTML=PL.map(k=>`<label>Precio ${k}${k==='D'?' (local)':''}<input data-precio="${k}" type="number" min="0" step="100" inputmode="numeric" value="${precioDe(k)||''}" placeholder="Ej. 4500"></label>`).join('');
   if(cortesEd===null)cortesEd=[...C.cortes];pintarHrs(C.abre);
 }
 function pintarHrs(abre){const L=cortesEd.length;
@@ -821,7 +885,7 @@ let colaImp=[],imprimiendo=false;
 const autoOn=()=>{try{return localStorage.getItem('gsAutoImp')==='1'}catch(e){return false}};
 function encolarImp(cod){if(!colaImp.includes(cod))colaImp.push(cod);siguienteImp()}
 function siguienteImp(){if(imprimiendo||!colaImp.length)return;imprimiendo=true;const cod=colaImp.shift();
-  setTimeout(()=>{try{imprimirComanda(cod,true)}catch(e){}setTimeout(()=>{imprimiendo=false;siguienteImp()},4000)},1500)}
+  setTimeout(()=>{try{cod.startsWith('M:')?imprimirMesa(cod.slice(2),true):imprimirComanda(cod,true)}catch(e){console.error(e)}setTimeout(()=>{imprimiendo=false;siguienteImp()},4000)},1500)}
 function avisar(p){if(autoOn()&&!p.anulado)encolarImp(p.emp);const n=tot(p.it),e=nomEmp(p.emp),tu=tuPed(p),cuerpo=e+': '+ct(n)+' · turno '+tu+(P.filter(k=>p.it[k]).length?' ('+P.filter(k=>p.it[k]).map(k=>p.it[k]+' '+C.menu[k]).join(', ')+')':'');
   sonar();notificar('Nuevo pedido · Gastro Service',cuerpo,'pedido-'+p.id);toast('Nuevo pedido: '+cuerpo);
   if(document.hidden){sinLeer++;document.title='('+sinLeer+') Gastro Service'}
@@ -832,6 +896,141 @@ $('avisos').onclick=async()=>{
   if(puedeNotif&&Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
   estadoAvisos();sonar();if(puedeNotif&&Notification.permission==='granted')notificar('Avisos activados','Así te llegará cada pedido nuevo de las empresas.','prueba');
 };
+
+// ---------- Mesas del local ----------
+$('guardarLocal').onclick=async()=>{const precios={};document.querySelectorAll('[data-precio]').forEach(i=>precios[i.dataset.precio]=Math.max(0,Math.round(Number(i.value)||0)));
+  const nM=Math.min(60,Math.max(1,parseInt($('nMesas').value)||19));
+  try{await updateDoc(doc(db,'config','general'),{local:{D:$('platoD').value.trim()},precios,nMesas:nM});toast('Local guardado. La garzona ya ve los cambios.')}catch(e){toast('No se pudo guardar: '+e.code)}};
+function iniciarMesero(){
+  TA=[['mesas','Mesas']];vista('admin');irA('mesas');
+  escucharConfig(()=>pintarMesas());escucharMesas(false);
+}
+function escucharMesas(esAdmin){
+  subs.push(onSnapshot(collection(db,'mesas'),s=>{MESAS={};s.docs.forEach(d=>MESAS[d.id]=d.data({serverTimestamps:'estimate'}));if(tabA==='mesas')pintarMesas();pintarMLog()}));
+  primeroCM=true;
+  subs.push(onSnapshot(query(collection(db,'comandasMesa'),where('fecha','==',HOY)),s=>{
+    CMS=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
+    if(esAdmin){s.docChanges().forEach(ch=>{if(ch.type!=='added'||ch.doc.metadata.hasPendingWrites)return;const c={id:ch.doc.id,...ch.doc.data({serverTimestamps:'estimate'})};
+      if(c.impreso)return;
+      if(primeroCM){if(autoOn()&&Date.now()-tsMs(c.createdAt)<30*60000)encolarImp('M:'+c.id);return}
+      if(autoOn())encolarImp('M:'+c.id);
+      const t='Mesa '+c.mesa+(c.tipo==='cuenta'?' pide la cuenta':' · '+c.items.map(x=>x.c+' '+x.nom).join(', '));
+      sonar();notificar('Mesas · Gastro Service',t,'mesa-'+c.id);toast(t)})}
+    primeroCM=false;if(tabA==='mesas')pintarMesas();pintarMLog()}));
+  subs.push(onSnapshot(query(collection(db,'ventasMesa'),where('fecha','==',HOY)),s=>{VENTAS=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));pintarMLog();if(tabA==='mesas'&&mesaSel===null)pintarMesas()}));
+}
+const tsMs=t=>t&&t.toMillis?t.toMillis():Date.now();
+const hTs=t=>t&&t.toDate?hm(minDe(t.toDate())):'';
+const itemsMesa=m=>(m&&m.items)||[];
+const totMesa=m=>itemsMesa(m).reduce((a,x)=>a+x.c*x.pu,0);
+function pintarMLog(){if(rol!=='admin'||!$('mLog'))return;
+  const abiertas=Object.values(MESAS).filter(m=>m.abierta).length,venta=VENTAS.reduce((a,v)=>a+(v.total||0),0),platos=VENTAS.reduce((a,v)=>a+(v.items||[]).reduce((b,x)=>b+x.c,0),0);
+  $('mResumen').textContent=`Hoy en el local: ${plata(venta)} en ${VENTAS.length} ${VENTAS.length===1?'mesa cerrada':'mesas cerradas'} (${platos} platos) · ${abiertas} ${abiertas===1?'mesa abierta':'mesas abiertas'} ahora.`;
+  $('mLog').innerHTML=CMS.slice(0,30).map(c=>`<li><span class="pill ${c.impreso?'t2':'t1'}">${hTs(c.createdAt)}</span><div><b>Mesa ${esc(c.mesa)}</b> · ${c.tipo==='cuenta'?'Cuenta '+plata(c.total):'Cocina'+(c.ronda>1?' (adicional)':'')+': '+esc(c.items.map(x=>x.c+' × '+x.nom+(x.nota?' – '+x.nota:'')).join(', '))}<br><small class="note">${c.impreso?'Impresa '+hTs(c.impreso):'Sin imprimir'} · ${esc(c.garzon||'')}</small></div><button class="chico" data-impm="${c.id}">${c.impreso?'Reimprimir':'Imprimir'}</button></li>`).join('')||'<li class="note" style="display:block">Todavía no hay pedidos de mesas hoy.</li>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-impm]');if(b)imprimirMesa(b.dataset.impm,false)});
+
+function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return;
+  const ahora=new Date();let h;
+  if(c.tipo==='cuenta'){
+    h=`<div class="cm"><h1>Gastro Service</h1><div class="sub">${esc(fL.format(ahora))} · ${hm(minDe(ahora))}</div><div class="mesaG">CUENTA · MESA ${esc(c.mesa)}</div>
+      <div class="sub">Atendió: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
+      ${c.items.map(x=>`<div class="mlin">${x.c} × ${esc(x.nom)}<span class="pr">${plata(x.c*x.pu)}</span></div>`).join('')}
+      <div class="totG">TOTAL: ${plata(c.total)}</div><div class="sub" style="margin-top:8px">Documento sin validez tributaria</div></div>`;
+  }else{
+    h=`<div class="cm"><div class="sub">Gastro Service · comanda de cocina · ${hm(minDe(tsMs(c.createdAt)?new Date(tsMs(c.createdAt)):ahora))}</div><div class="mesaG">MESA ${esc(c.mesa)}${c.ronda>1?' · ADICIONAL':''}</div>
+      <div class="sub">Garzón/a: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
+      ${c.items.map(x=>`<div class="mlin"><span class="chk"></span><b>${x.c} ×</b> ${esc(x.nom)}${x.nota?`<div class="nota">– ${esc(x.nota)}</div>`:''}</div>`).join('')}
+      <div class="totE">Total platos: ${c.items.reduce((a,x)=>a+x.c,0)}</div></div>`;
+  }
+  $('comanda').className='tk';$('comanda').innerHTML=h;
+  $('cmPagina').textContent='@media print{@page{size:80mm auto;margin:3mm}#comanda{width:74mm}}';
+  setTimeout(async()=>{window.print();if(!c.impreso)try{await updateDoc(doc(db,'comandasMesa',id),{impreso:serverTimestamp(),impresoPor:(auth.currentUser.email||'').split('@')[0]})}catch(e){console.error(e)}},50);
+}
+
+function pintarMesas(){const box=$('mesasBox');if(!box)return;
+  if(mesaSel===null){
+    const n=C.nMesas||19,abiertas=Object.values(MESAS).filter(m=>m.abierta);
+    box.innerHTML=`<div class="titulo"><div><p class="note" style="margin:0">${esc(fL.format(new Date()))}</p><h2>Mesas</h2></div><span class="pill t1">${abiertas.length} ${abiertas.length===1?'ocupada':'ocupadas'} de ${n}</span></div>
+      <div class="card"><div class="mGrid">${Array.from({length:n},(_,i)=>{const id=idMesa(i+1),m=MESAS[id],oc=m&&m.abierta,pend=oc&&itemsMesa(m).some(x=>!x.r);
+        return `<button class="mBtn ${oc?'ocu':''} ${pend?'pend':''}" data-mesa="${id}"><b>${i+1}</b><small>${oc?(m.personas||'')+' pers · '+plata(totMesa(m)):'Libre'}</small>${oc?`<small>${esc(m.garzon||'')}</small>`:''}</button>`}).join('')}</div>
+      <p class="note" style="margin:12px 0 0">Toca una mesa para abrirla o ver su pedido. El borde dorado indica productos agregados que todavía no se envían a cocina.</p></div>`;
+    return}
+  const m=MESAS[mesaSel]||{},num=parseInt(mesaSel,10);
+  if(!m.abierta){
+    const g=(()=>{try{return localStorage.getItem('gsGarzon')||''}catch(e){return ''}})();
+    box.innerHTML=`<div class="mCab"><button class="chico" data-volver>← Todas las mesas</button><h2>Mesa ${num}</h2><span class="pill t0">Libre</span></div>
+      <div class="card"><h3>Abrir mesa</h3><div class="mDatos" style="margin-top:10px">
+        <label>Cantidad de personas<input id="mPers" type="number" min="1" max="40" inputmode="numeric" value="1"></label>
+        <label>Garzón/a<input id="mGar" value="${esc(g)}" placeholder="Nombre de quien atiende"></label>
+        <label>Cliente (opcional)<input id="mCli" placeholder="Nombre o referencia"></label></div>
+        <div class="acts"><button class="pri" id="mAbrir">Abrir mesa ${num}</button></div></div>`;
+    $('mAbrir').onclick=async()=>{const gar=$('mGar').value.trim(),pers=Math.max(1,parseInt($('mPers').value)||1);if(!gar){toast('Escribe quién atiende la mesa');return}
+      try{localStorage.setItem('gsGarzon',gar)}catch(e){}
+      try{await setDoc(doc(db,'mesas',mesaSel),{n:num,abierta:true,personas:pers,garzon:gar,cliente:$('mCli').value.trim(),abre:serverTimestamp(),fecha:HOY,items:[],ronda:0});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''}}catch(e){toast('No se pudo abrir: '+e.code)}};
+    return}
+  const its=itemsMesa(m),sinEnv=its.filter(x=>!x.r),cms=CMS.filter(c=>c.mesa===num);
+  const prods=PL.filter(k=>k!=='D'||((C.local||{}).D||'').trim());
+  box.innerHTML=`<div class="mCab"><button class="chico" data-volver>← Todas las mesas</button><h2>Mesa ${num}</h2><span class="pill t1">Abierta desde ${hTs(m.abre)}</span></div>
+    <div class="card"><div class="mDatos">
+      <label>Personas<input id="mPers" type="number" min="1" max="40" inputmode="numeric" value="${m.personas||1}"></label>
+      <label>Garzón/a<input id="mGar" value="${esc(m.garzon||'')}"></label>
+      <label>Cliente<input id="mCli" value="${esc(m.cliente||'')}" placeholder="Opcional"></label></div></div>
+    <div class="card" style="margin-top:14px"><h3>Agregar productos</h3><p class="note">Platos de hoy. Elige la cantidad, una nota si hace falta, y aprieta "Agregar al pedido".</p>
+      <div class="mProd">${prods.map(k=>`<div class="mP"><div class="top"><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k}</span><div><b>${esc(nomPL(k))}</b><div class="precio">${precioDe(k)?plata(precioDe(k)):'Sin precio'}</div></div></div>
+        <div class="cnt"><button data-mm="${k}" aria-label="Quitar uno">−</button><b>${mDraft[k]}</b><button data-mp="${k}" aria-label="Agregar uno">+</button></div>
+        <input data-mn="${k}" value="${esc(mNota[k])}" placeholder="Nota (ej. sin arveja)"></div>`).join('')}</div>
+      <div class="acts"><button class="pri" id="mAgregar" ${PL.some(k=>mDraft[k])?'':'disabled'}>Agregar al pedido</button></div></div>
+    <div class="card" style="margin-top:14px"><h3>Pedido de la mesa</h3>
+      <ul class="mLin">${its.map((x,i)=>`<li><div><b>${x.c} × ${esc(x.nom)}</b>${x.nota?` <span class="note">– ${esc(x.nota)}</span>`:''}<br><span class="tag ${x.r?'ok':'sin'}">${x.r?'En cocina'+(x.r>1?' · adicional':''):'Sin enviar'}</span></div><b>${plata(x.c*x.pu)}</b>${x.r?'<span></span>':`<button class="chico" data-mq="${i}">Quitar</button>`}</li>`).join('')||'<li class="note" style="display:block">Todavía no hay productos.</li>'}</ul>
+      <div class="mTot"><span>Total</span><span>${plata(totMesa(m))}</span></div>
+      <div class="acts"><button class="pri" id="mEnviar" ${sinEnv.length?'':'disabled'}>Enviar a cocina e imprimir${sinEnv.length?' ('+sinEnv.reduce((a,x)=>a+x.c,0)+')':''}</button>
+        <button id="mCuenta" ${its.some(x=>x.r)?'':'disabled'}>Imprimir cuenta</button><button id="mCerrar">Cerrar mesa</button></div>
+      <div class="mEst">${cms.slice(0,6).map(c=>`<div>${hTs(c.createdAt)} · ${c.tipo==='cuenta'?'Cuenta':'Comanda'+(c.ronda>1?' adicional':'')}: ${c.impreso?'impresa ✓':'<span class="esp">esperando impresora…</span>'}</div>`).join('')}
+        ${cms.some(c=>!c.impreso&&Date.now()-tsMs(c.createdAt)>60000)?'<div class="esp">Hace más de un minuto que no se imprime. Revisa que el computador del local tenga la app abierta con la impresión automática activada.</div>':''}</div></div>`;
+  const guardarDatos=async()=>{try{await updateDoc(doc(db,'mesas',mesaSel),{personas:Math.max(1,parseInt($('mPers').value)||1),garzon:$('mGar').value.trim(),cliente:$('mCli').value.trim()})}catch(e){toast('No se pudo guardar: '+e.code)}};
+  ['mPers','mGar','mCli'].forEach(i=>$(i).onchange=guardarDatos);
+  box.querySelectorAll('[data-mn]').forEach(i=>i.oninput=()=>mNota[i.dataset.mn]=i.value);
+  $('mAgregar').onclick=async()=>{const nuevos=PL.filter(k=>mDraft[k]).map(k=>({k,nom:nomPL(k),c:mDraft[k],pu:precioDe(k),nota:(mNota[k]||'').trim().slice(0,80),r:0}));
+    try{await updateDoc(doc(db,'mesas',mesaSel),{items:[...its,...nuevos]});mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};toast('Agregado. Envíalo a cocina cuando esté listo.')}catch(e){toast('No se pudo agregar: '+e.code)}};
+  $('mEnviar').onclick=async()=>{const r=(m.ronda||0)+1,env=its.filter(x=>!x.r);if(!env.length)return;$('mEnviar').disabled=true;
+    try{const w=writeBatch(db);w.set(doc(collection(db,'comandasMesa')),{tipo:'cocina',mesa:num,fecha:HOY,ronda:r,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,nota:x.nota||''})),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});
+      w.update(doc(db,'mesas',mesaSel),{items:its.map(x=>x.r?x:{...x,r}),ronda:r});await w.commit();toast('Enviado a cocina. Se imprime en el local.')}catch(e){toast('No se pudo enviar: '+e.code);$('mEnviar').disabled=false}};
+  $('mCuenta').onclick=async()=>{if(sinEnv.length&&!confirmarBtn($('mCuenta'),'Hay productos sin enviar. ¿Imprimir igual?'))return;
+    const env=its.filter(x=>x.r);try{await addDoc(collection(db,'comandasMesa'),{tipo:'cuenta',mesa:num,fecha:HOY,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,pu:x.pu})),total:env.reduce((a,x)=>a+x.c*x.pu,0),garzon:m.garzon||'',personas:m.personas||1,cliente:m.cliente||'',createdAt:serverTimestamp(),impreso:null});toast('Cuenta enviada a la impresora del local.')}catch(e){toast('No se pudo: '+e.code)}};
+  $('mCerrar').onclick=async()=>{if(sinEnv.length){toast('Hay productos sin enviar: envíalos a cocina o quítalos antes de cerrar.');return}
+    if(!confirmarBtn($('mCerrar'),'¿Cerrar la mesa '+num+'?'))return;
+    const env=its.filter(x=>x.r);
+    try{const w=writeBatch(db);if(env.length)w.set(doc(collection(db,'ventasMesa')),{mesa:num,fecha:HOY,personas:m.personas||1,garzon:m.garzon||'',cliente:m.cliente||'',abre:m.abre||null,items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,pu:x.pu,nota:x.nota||''})),total:env.reduce((a,x)=>a+x.c*x.pu,0),createdAt:serverTimestamp(),cerradoPor:(auth.currentUser.email||'').split('@')[0]});
+      w.set(doc(db,'mesas',mesaSel),{n:num,abierta:false});await w.commit();toast('Mesa '+num+' cerrada'+(env.length?' · '+plata(env.reduce((a,x)=>a+x.c*x.pu,0)):''));mesaSel=null;pintarMesas()}catch(e){toast('No se pudo cerrar: '+e.code)}};
+}
+function confirmarBtn(b,txt){if(b.dataset.conf==='1'){b.dataset.conf='';return true}const t=b.textContent;b.dataset.conf='1';b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.dataset.conf='';b.textContent=t}},4000);return false}
+$('mesasBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.mesa){mesaSel=t.dataset.mesa;mDraft={A:0,B:0,C:0,D:0};mNota={A:'',B:'',C:'',D:''};pintarMesas();scrollTo(0,0)}
+  else if('volver' in t.dataset){mesaSel=null;pintarMesas();scrollTo(0,0)}
+  else if(t.dataset.mp){mDraft[t.dataset.mp]=Math.min(50,mDraft[t.dataset.mp]+1);pintarMesas()}
+  else if(t.dataset.mm){mDraft[t.dataset.mm]=Math.max(0,mDraft[t.dataset.mm]-1);pintarMesas()}
+  else if(t.dataset.mq!==undefined){const m=MESAS[mesaSel],its=itemsMesa(m).slice(),i=+t.dataset.mq;if(!its[i]||its[i].r)return;its.splice(i,1);try{await updateDoc(doc(db,'mesas',mesaSel),{items:its})}catch(err){toast('No se pudo quitar: '+err.code)}}});
+
+// Cuenta del teléfono de mesas
+let MESEROS=[];
+function escucharMeseros(){subs.push(onSnapshot(collection(db,'meseros'),s=>{MESEROS=s.docs.map(d=>({uid:d.id,...d.data()}));pintarMesero()}))}
+function pintarMesero(){const b=$('meseroBox');if(!b)return;const m=MESEROS[0];
+  b.innerHTML=m?`Usuario <b>MESAS</b> · clave <code>${esc(m.p||'—')}</code>. En el teléfono se entra con "Empresa", usuario MESAS y esa clave.<div class="acts" style="margin-top:8px"><button class="chico pri" id="meseroCopiar">Copiar acceso</button><button class="chico" id="meseroNueva">Nueva clave</button></div>`
+    :`Todavía no hay cuenta para el teléfono de mesas.<div class="acts" style="margin-top:8px"><button class="chico pri" id="meseroNueva">Crear cuenta del teléfono</button></div>`;
+  $('meseroNueva').onclick=async()=>{if(m&&!confirmarBtn($('meseroNueva'),'¿Seguro? La clave anterior deja de servir'))return;
+    try{const c=await crearCuenta('MESAS','');const w=writeBatch(db);MESEROS.forEach(x=>w.delete(doc(db,'meseros',x.uid)));w.set(doc(db,'meseros',c.uid),{cod:'MESAS',p:c.p});w.set(doc(db,'login','MESAS'),{email:c.email,real:false});await w.commit();toast('Cuenta lista · usuario MESAS · clave '+c.p)}catch(e){toast('No se pudo crear: '+(e.code||e.message))}};
+  if(m)$('meseroCopiar').onclick=()=>{const t=`Gastro Service · Teléfono de mesas\nEntra a ${location.origin+location.pathname}\nElige "Empresa"\nUsuario: MESAS\nClave: ${m.p}`;navigator.clipboard.writeText(t).then(()=>toast('Acceso copiado'),()=>toast(t))}}
+
+const fdM=f=>f.slice(8,10)+'-'+f.slice(5,7)+'-'+f.slice(0,4);
+$('xlsLocal').onclick=async()=>{const mes=HOY.slice(0,7);try{
+  const s=await getDocs(query(collection(db,'ventasMesa'),where('fecha','>=',mes+'-01'),where('fecha','<=',mes+'-31')));
+  const V=s.docs.map(d=>d.data()).sort((a,b)=>a.fecha.localeCompare(b.fecha)||tsMs(a.createdAt)-tsMs(b.createdAt));
+  if(!V.length){toast('No hay ventas del local este mes');return}
+  const det=[],cu=[],dia={};V.forEach(v=>{const hc=hTs(v.createdAt);cu.push({Fecha:fdM(v.fecha),Cierre:hc,Mesa:v.mesa,'Garzón/a':v.garzon,Cliente:v.cliente,Personas:v.personas,Platos:v.items.reduce((a,x)=>a+x.c,0),Total:v.total});
+    v.items.forEach(x=>det.push({Fecha:fdM(v.fecha),Mesa:v.mesa,'Garzón/a':v.garzon,Plato:x.nom,Cantidad:x.c,'Precio unitario':x.pu,Subtotal:x.c*x.pu,Nota:x.nota||''}));
+    const d=(dia[v.fecha]=dia[v.fecha]||{Fecha:fdM(v.fecha),Mesas:0,Personas:0,Platos:0,Venta:0});d.Mesas++;d.Personas+=v.personas||0;d.Platos+=v.items.reduce((a,x)=>a+x.c,0);d.Venta+=v.total||0});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(Object.values(dia)),'Ventas por día');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(cu),'Mesas cerradas');XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(det),'Detalle');
+  XLSX.writeFile(wb,'Gastro Service - Ventas local '+mes+'.xlsx')}catch(e){console.error(e);toast('No se pudo generar: '+(e.code||e.message))}};
 
 // ---------- Hoja de reparto para el repartidor ----------
 $('hojaRep').onclick=()=>{
@@ -995,7 +1194,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230132255';
+const VERSION='20261230141816';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}

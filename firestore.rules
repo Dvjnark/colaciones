@@ -14,11 +14,43 @@ service cloud.firestore {
       return signed() && exists(/databases/$(database)/documents/lectores/$(request.auth.uid));
     }
     function cant(x) { return x is int && x >= 0 && x <= 500; }
+    function mesero() {
+      return signed() && exists(/databases/$(database)/documents/meseros/$(request.auth.uid));
+    }
+    function staff() { return admin() || mesero(); }
 
     // Lista de administradores: se crea a mano desde la consola
     // Cuenta de solo lectura para la planilla de Google Sheets
     match /lectores/{uid} {
       allow read, write: if false;
+    }
+
+    // Cuenta del teléfono de mesas (la crea un administrador desde la app)
+    match /meseros/{uid} {
+      allow read: if admin() || (signed() && request.auth.uid == uid);
+      allow write: if admin();
+    }
+
+    // Mesas del local: estado actual de cada mesa
+    match /mesas/{n} {
+      allow read, create, update: if staff();
+      allow delete: if false;
+    }
+
+    // Comandas de mesa para cocina y cuentas; nunca se borran
+    match /comandasMesa/{id} {
+      allow read: if staff();
+      allow create: if staff() && request.resource.data.createdAt == request.time;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['impreso','impresoPor']);
+      allow delete: if false;
+    }
+
+    // Mesas cerradas (ventas del local); nunca se modifican ni se borran
+    match /ventasMesa/{id} {
+      allow read: if staff() || lector();
+      allow create: if staff() && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
     }
 
     match /admins/{uid} {
