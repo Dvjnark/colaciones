@@ -59,8 +59,10 @@ service cloud.firestore {
         && (!('notas' in request.resource.data) || request.resource.data.notas is map)
         && cant(request.resource.data.it.A) && cant(request.resource.data.it.B) && cant(request.resource.data.it.C)
       );
-      allow update: if false;
-      allow delete: if admin();
+      // Administración: solo puede marcar impreso o anulado; los pedidos no se borran
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['impreso','impresoPor','anulado']);
+      allow delete: if false;
     }
   }
 }
