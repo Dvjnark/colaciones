@@ -72,18 +72,23 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm .totG{font-weight:bold;font-size:15px;border-top:3px double #000;margin-top:16px;padding-top:6px}
   .tk .cm .lst{columns:1;margin-left:18px}.tk .cm .encab{display:block}.tk .cm .encab span{display:block}
   .cm .nota{font-style:italic;font-weight:bold}
-  .tkt{font-family:"Courier New",Courier,monospace;font-size:13px}
+  .cmM,.tkt{font:bold 17px/1.35 Arial,Helvetica,sans-serif;color:#000}
+  .cmM .sub{font-size:15px;font-weight:bold;margin:2px 0 6px}
+  .cmM .mesaG{font-size:34px}
+  .cm.cmM .mlin{font-size:22px;font-weight:bold;padding:6px 0;border-bottom:1px dashed #000}
+  .cm.cmM .mlin .nota{font-size:20px}
+  .cmM .totE{font-size:18px}
   .tkt .tlogo{display:block;width:62mm;max-width:100%;margin:0 auto 8px}
-  .tkt .ttl{font:bold 24px "Courier New",monospace;margin:8px 0 12px}
-  .tkt .tdat{margin-bottom:12px;line-height:1.45}
+  .tkt .ttl{font:bold 30px Arial,Helvetica,sans-serif;margin:8px 0 10px;text-align:center}
+  .tkt .tdat{font-size:18px;margin-bottom:12px;line-height:1.45}
   .tkt .tit{width:100%;border-collapse:collapse}
-  .tkt .tit td{border:0;padding:2px 2px;text-align:left;vertical-align:top}
-  .tkt .tit td.q{width:7mm}.tkt .tit td.m{text-align:right;white-space:nowrap}
-  .tkt .tit small{font-size:11px}
-  .tkt .tit tr.st td{padding-bottom:10px}.tkt .tit tr.sp td{padding-top:6px}
-  .tkt .tit tr.tt td{font-size:18px;font-weight:bold;padding-top:12px}
-  .tkt .tpie{text-align:center;margin-top:18px;font-size:12px;line-height:1.5}
-  .cm .mlin{font-size:16px;padding:4px 0;border-bottom:1px dashed #000}.cm .mlin .pr{float:right}
+  .tkt .tit td{border:0;padding:4px 2px;text-align:left;vertical-align:top;font-size:18px;font-weight:bold}
+  .tkt .tit td.q{width:8mm}.tkt .tit td.m{text-align:right;white-space:nowrap}
+  .tkt .tit small{font-size:14px}
+  .tkt .tit tr.st td{padding-bottom:10px;border-top:1px dashed #000}.tkt .tit tr.sp td{padding-top:6px}
+  .tkt .tit tr.tt td{font-size:24px;padding-top:12px;border-top:2px solid #000}
+  .tkt .tpie{text-align:center;margin-top:18px;font-size:15px;line-height:1.5}
+  .cm .mlin{padding:4px 0;border-bottom:1px dashed #000}.cm .mlin .pr{float:right}
   .cm .mesaG{font-size:30px;font-weight:bold;border:3px solid #000;text-align:center;padding:4px;margin:4px 0}
   .cm table.rep td{height:46px}
   .cm .bebL{font-size:12px;margin:2px 0 2px 22px;font-weight:bold}
@@ -1082,9 +1087,9 @@ async function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return
         <tr class="sp"><td></td><td>PROPINA SUGERIDA (10%)</td><td class="m">${plata(prop)}</td></tr>
         <tr><td></td><td>Subtotal</td><td class="m">${plata(sub+prop)}</td></tr>
         <tr class="tt"><td></td><td>Total</td><td class="m">${plata(sub+prop)}</td></tr></table>
-      <div class="tpie">COMPROBANTE NO VÁLIDO COMO BOLETA<br>Gastro Service · Alimentación colectiva</div></div>`;
+      <div class="tpie">Gastro Service · Alimentación colectiva</div></div>`;
   }else{
-    h=`<div class="cm"><div class="sub">Gastro Service · comanda de cocina · ${hm(minDe(tsMs(c.createdAt)?new Date(tsMs(c.createdAt)):ahora))}</div><div class="mesaG">MESA ${esc(c.mesa)}${c.ronda>1?' · ADICIONAL':''}</div>
+    h=`<div class="cm cmM"><div class="sub">Gastro Service · comanda de cocina · ${hm(minDe(tsMs(c.createdAt)?new Date(tsMs(c.createdAt)):ahora))}</div><div class="mesaG">MESA ${esc(c.mesa)}${c.ronda>1?' · ADICIONAL':''}</div>
       <div class="sub">Garzón/a: ${esc(c.garzon||'')} · ${c.personas||''} ${c.personas==1?'persona':'personas'}${c.cliente?' · '+esc(c.cliente):''}</div>
       ${c.items.map(x=>`<div class="mlin"><span class="chk"></span><b>${x.c} ×</b> ${esc(x.nom)}${x.nota?`<div class="nota">– ${esc(x.nota)}</div>`:''}${x.empN?`<div>(Empresa: ${esc(x.empN)})</div>`:''}</div>`).join('')}
       <div class="totE">Total platos: ${c.items.reduce((a,x)=>a+x.c,0)}</div></div>`;
@@ -1376,7 +1381,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230161147';
+const VERSION='20261230162445';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
