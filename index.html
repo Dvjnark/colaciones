@@ -355,6 +355,7 @@ td.imp{white-space:nowrap;text-align:right}td.imp .pill{margin-right:6px}
 .mXr .cnt{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;background:var(--pl);border-radius:10px;padding:3px}
 .mXr .cnt b{text-align:center}.mXr .cnt button{min-height:36px;padding:0}
 .platosEd select{min-height:44px;font:inherit;border:1.5px solid var(--ln);border-radius:12px;background:#fff;padding:0 10px;width:100%}
+.platosEd .prot{grid-column:2;min-height:42px;font-size:15px;margin-top:-6px}
 .platosEd small{grid-column:2;color:var(--mute);font-weight:700;margin-top:-8px}
 /* ---- Selector de productos (garzona) ---- */
 .pkTop{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;background:var(--bg);padding:8px 0}
@@ -801,15 +802,19 @@ function pintarHoy(){
   reloj();
 }
 function pintarMenuSel(){const box=$('menuEd');if(!box)return;
-  const prev={};PL.forEach(k=>{const e=$('menu'+k);if(e)prev[k]=e.value});
+  const prev={},protPrev={};PL.forEach(k=>{const e=$('menu'+k);if(e)prev[k]=e.value;const pe=$('prot'+k);if(pe)protPrev[k]=pe.value});
   const F=favs(),grupos={};F.forEach(x=>(grupos[x.cat||'Otros']=grupos[x.cat||'Otros']||[]).push(x));
   const opts=k=>{const id=(C.menuId||{})[k],actual=k==='D'?((C.local||{}).D||''):C.menu[k];let o=k==='D'?'<option value="">— Sin plato D hoy —</option>':'';
     const enF=id&&F.some(x=>String(x.id)===String(id));
     if(!enF&&actual)o+=`<option value="txt:${esc(actual)}">${esc(cap(actual))} (actual)</option>`;
     Object.keys(grupos).sort((a,b)=>(a==='Platos'?-1:b==='Platos'?1:a.localeCompare(b))).forEach(g=>{o+=`<optgroup label="${esc(g)}">${grupos[g].map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(id)?'selected':''}>${esc(cap(x.nom))} · ${plata(x.precio)}</option>`).join('')}</optgroup>`});
     return o};
-  box.innerHTML=PL.map(k=>`<label><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k==='C'?'H':k}</span><select id="menu${k}" aria-label="${ETQ[k]}">${opts(k)}</select><small>${ETQ[k]}</small></label>`).join('')+
+  const protV=k=>((C.prot||{})[k])||'';
+  const protOpts=[...new Set(catItems().filter(x=>x.activo!==false&&(x.cat||'')==='Platos').map(x=>cap(x.nom)))].sort();
+  box.innerHTML=`<datalist id="protList">${protOpts.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`+PL.map(k=>`<label><span class="letra" style="--c:${k==='D'?COLD:COL[k]}">${k==='C'?'H':k}</span><select id="menu${k}" aria-label="${ETQ[k]}">${opts(k)}</select>
+    <input id="prot${k}" class="prot" list="protList" value="${esc(protV(k))}" placeholder="Acompañado de… (proteína, ej. pollo asado)" aria-label="Proteína del ${ETQ[k]}"><small>${ETQ[k]}</small></label>`).join('')+
     (F.length?'':'<p class="aviso" style="margin:0">Todavía no hay favoritos. Ve a "Carta del local" y marca con ★ los platos de hoy.</p>');
+  PL.forEach(k=>{const pe=$('prot'+k);if(protPrev[k]!==undefined&&document.activeElement!==pe)pe.value=protPrev[k]});
   PL.forEach(k=>{const e=$('menu'+k);if(prev[k]!==undefined&&[...e.options].some(o=>o.value===prev[k])&&document.activeElement!==e)e.value=prev[k]})}
 function pintarMenu(){
   pintarMenuSel();
@@ -889,11 +894,14 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 const leerLatas=()=>[...new Set($('latasIn').value.split(',').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,20);
 function pintarChips(){const L=leerLatas();$('latasChips').innerHTML=L.length?L.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="vacio">Sin bebidas en lata cargadas</span>'}
 $('latasIn').addEventListener('input',pintarChips);
-$('guardarMenu').onclick=async()=>{const menu={},menuId={};let D='';
-  PL.forEach(k=>{const v=$('menu'+k).value;let nom='';if(v.startsWith('txt:'))nom=v.slice(4);else if(v){const pr=prodId(v);if(pr){nom=cap(pr.nom);menuId[k]=pr.id}}
+$('guardarMenu').onclick=async()=>{const menu={},menuId={},prot={};let D='';
+  const quitarProt=(n,k)=>{const pv=((C.prot||{})[k])||'';return pv&&n.toLowerCase().endsWith(' con '+pv.toLowerCase())?n.slice(0,n.length-(' con '+pv).length):n};
+  PL.forEach(k=>{const v=$('menu'+k).value,pt=$('prot'+k).value.trim().slice(0,60);let nom='';
+    if(v.startsWith('txt:'))nom=quitarProt(v.slice(4),k);else if(v){const pr=prodId(v);if(pr){nom=cap(pr.nom);menuId[k]=pr.id}}
+    prot[k]=nom?pt:'';if(nom&&pt)nom+=' con '+pt.charAt(0).toLowerCase()+pt.slice(1);
     if(k==='D')D=nom;else menu[k]=nom||C.menu[k]});
   const latas=leerLatas();
-  try{await updateDoc(doc(db,'config','general'),{menu,menuId,local:{D},latas});
+  try{await updateDoc(doc(db,'config','general'),{menu,menuId,prot,local:{D},latas});
     const conBeb=EMPS.filter(e=>e.bebida).length;
     toast(!latas.length&&conBeb?'Menú guardado. Ojo: no hay bebidas en lata cargadas; las empresas con bebestible a elección solo verán "Bebida en lata" sin marca.':'Menú y bebidas guardados. Las empresas ya los ven.')}catch(e){toast('No se pudo guardar: '+e.code)}};
 $('addTurno').onclick=()=>{cortesEd=[...document.querySelectorAll('[data-corte]')].map(i=>i.value);cortesEd.push(hm(Math.min(m(cortesEd[cortesEd.length-1])+90,1439)));pintarHrs($('abreEd').value)};
@@ -1368,7 +1376,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230160340';
+const VERSION='20261230161147';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
