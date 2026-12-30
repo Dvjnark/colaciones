@@ -78,7 +78,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;
   .cm.cmM .mlin{font-size:22px;font-weight:bold;padding:6px 0;border-bottom:1px dashed #000}
   .cm.cmM .mlin .nota{font-size:20px}
   .cmM .totE{font-size:18px}
-  .tkt .tlogo{display:block;width:62mm;max-width:100%;margin:0 auto 8px}
+  .tkt,.tkt *{color:#000!important}
+  .tkt .tlogoT{text-align:center;border-top:3px solid #000;border-bottom:3px solid #000;padding:6px 0;margin-bottom:6px}
+  .tkt .tlogoT b{display:block;font:bold 28px/1.05 Arial,Helvetica,sans-serif;letter-spacing:1px}
+  .tkt .tlogoT span{display:block;font:bold 14px Arial,Helvetica,sans-serif;letter-spacing:1px;margin-top:2px}
   .tkt .ttl{font:bold 30px Arial,Helvetica,sans-serif;margin:8px 0 10px;text-align:center}
   .tkt .tdat{font-size:18px;margin-bottom:12px;line-height:1.45}
   .tkt .tit{width:100%;border-collapse:collapse}
@@ -1079,7 +1082,7 @@ async function imprimirMesa(id,auto){const c=CMS.find(x=>x.id===id);if(!c)return
     const fTxt=new Intl.DateTimeFormat('es-CL',{timeZone:'America/Santiago',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(f).replace(',','');
     const idT='#'+String(parseInt(c.id.replace(/[^a-z0-9]/gi,'').slice(0,6),36)%10000).padStart(4,'0');
     const sub=c.items.reduce((a,x)=>a+(x.emp?0:x.c*x.pu),0),prop=Math.round(sub*0.1);
-    h=`<div class="cm tkt"><img src="logo-ticket.png" class="tlogo" alt="Gastro Service">
+    h=`<div class="cm cmM tkt"><div class="tlogoT"><b>GASTRO SERVICE</b><span>ALIMENTACIÓN COLECTIVA</span></div>
       <div class="ttl">${esc((c.titulo||'Cuenta').toUpperCase())}</div>
       <div class="tdat">Mesa: ${esc(c.mesa)}<br>Personas: ${c.personas||1}<br>Atendió: ${esc(c.garzon||'')}${c.cliente?'<br>Cliente: '+esc(c.cliente):''}<br>ID: ${idT}<br>Fecha: ${fTxt}</div>
       <table class="tit">${c.items.map(x=>`<tr><td class="q">${x.c}</td><td>${esc(x.nom)}${x.emp?`<br><small>Colación ${esc(x.empN||'')}</small>`:''}</td><td class="m">${x.emp?'$0':plata(x.c*x.pu)}</td></tr>`).join('')}
@@ -1381,7 +1384,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230162445';
+const VERSION='20261230162855';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
