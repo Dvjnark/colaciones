@@ -625,7 +625,7 @@ const tc=n=>n%2?'t1':'t2';
 const nomEmp=c=>(EMPS.find(e=>e.cod===c)||{n:c}).n;
 const limpiar=()=>{subs.forEach(u=>u());subs=[]};
 const sumar=l=>{const r={};l.forEach(p=>{r[p.emp]=r[p.emp]||{A:0,B:0,C:0};P.forEach(k=>r[p.emp][k]+=p.it[k]||0)});return r};
-const tot=it=>P.reduce((s,k)=>s+(it[k]||0),0);
+const tot=it=>P.reduce((s,k)=>s+(it[k]||0),0)+(it.D||0);
 const ct=n=>n===1?'1 colación':n+' colaciones';
 const labelBeb=v=>v==='jugo'?'Jugo':v==='agua'?'Agua mineral':v==='lata'?'Bebida en lata':(v||'').startsWith('lata:')?'Lata '+v.slice(5):'Jugo';
 const opcBeb=()=>{const L=(C.latas||[]).filter(Boolean);return [['jugo','Jugo'],['agua','Agua mineral'],...(L.length?L.map(n=>['lata:'+n,'Lata '+n]):[['lata','Bebida en lata']])]};
@@ -714,8 +714,8 @@ function iniciarAdmin(){
   escucharConfig(()=>{pintarHoy();if(tabA==='menu'){cortesEd=null;pintarMenu()}if(tabA==='mesas')pintarMesas()});
   subs.push(onSnapshot(collection(db,'empresas'),s=>{EMPS=s.docs.map(x=>x.data()).sort((a,b)=>(a.orden??0)-(b.orden??0));empsOk=true;syncLista();pintarHoy();pintarEmps()}));
   let primero=true;
-  subs.push(onSnapshot(query(collection(db,'pedidos'),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})}));
-    if(!primero)s.docChanges().forEach(ch=>{if(ch.type==='added'&&!ch.doc.metadata.hasPendingWrites)avisar({id:ch.doc.id,...ch.doc.data({serverTimestamps:'estimate'})})});
+  subs.push(onSnapshot(query(collection(db,'pedidos'),where('fecha','==',HOY)),s=>{PEDS=s.docs.map(x=>({id:x.id,...x.data({serverTimestamps:'estimate'})})).filter(p=>p.origen!=='mesa');
+    if(!primero)s.docChanges().forEach(ch=>{if(ch.type==='added'&&!ch.doc.metadata.hasPendingWrites&&ch.doc.data().origen!=='mesa')avisar({id:ch.doc.id,...ch.doc.data({serverTimestamps:'estimate'})})});
     primero=false;pintarHoy()}));
   escucharMesas(true);
   escucharMeseros();
@@ -861,13 +861,13 @@ async function excel(id){
   const L=await traer(desde,hasta);if(!L.length){toast('No hay pedidos en ese período');return}
   const det=[],pe={},pd={};
   L.forEach(p=>{const e=EMPS.find(z=>z.cod===p.emp)||{n:p.emp,dir:''},t=tot(p.it),mn=p.menu||{};
-    det.push({Fecha:p.fecha,Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:e.n,'Dirección':e.dir,A:p.it.A||0,'Plato A':mn.A||'',B:p.it.B||0,'Plato B':mn.B||'',C:p.it.C||0,'Plato C':mn.C||'',Total:t,'Nombres y notas':P.filter(k=>itemsDe(p,k).length).map(k=>(mn[k]||k)+': '+itemsDe(p,k).map(txtItem).join(', ')).join(' | ')});
-    const x=pe[e.n]=pe[e.n]||{Empresa:e.n,d:new Set(),A:0,B:0,C:0,T:0};x.d.add(p.fecha);P.forEach(k=>x[k]+=p.it[k]||0);x.T+=t;
-    const y=pd[p.fecha]=pd[p.fecha]||{Fecha:p.fecha,A:0,B:0,C:0,Total:0};P.forEach(k=>y[k]+=p.it[k]||0);y.Total+=t});
+    det.push({Fecha:p.fecha,Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:e.n,'Dirección':e.dir,A:p.it.A||0,'Plato A':mn.A||'',B:p.it.B||0,'Plato B':mn.B||'',C:p.it.C||0,'Plato C':mn.C||'',D:p.it.D||0,'Plato D (local)':p.it.D?mn.D||'':'',Total:t,Origen:p.origen==='mesa'?'Servido en el local, mesa '+p.mesa:'Pedido por la app','Nombres y notas':P.filter(k=>itemsDe(p,k).length).map(k=>(mn[k]||k)+': '+itemsDe(p,k).map(txtItem).join(', ')).join(' | ')});
+    const x=pe[e.n]=pe[e.n]||{Empresa:e.n,d:new Set(),A:0,B:0,C:0,D:0,L:0,T:0};x.d.add(p.fecha);PL.forEach(k=>x[k]+=p.it[k]||0);if(p.origen==='mesa')x.L+=t;x.T+=t;
+    const y=pd[p.fecha]=pd[p.fecha]||{Fecha:p.fecha,A:0,B:0,C:0,D:0,Total:0};PL.forEach(k=>y[k]+=p.it[k]||0);y.Total+=t});
   const wb=XLSX.utils.book_new(),add=(rows,n,w)=>{const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=w.map(c=>({wch:c}));XLSX.utils.book_append_sheet(wb,ws,n)};
-  add(Object.values(pe).map(x=>({Empresa:x.Empresa,'Días con pedido':x.d.size,A:x.A,B:x.B,C:x.C,'Total colaciones':x.T})),'Por empresa',[30,16,8,8,8,16]);
+  add(Object.values(pe).map(x=>({Empresa:x.Empresa,'Días con pedido':x.d.size,A:x.A,B:x.B,C:x.C,'D (local)':x.D,'Servidas en el local':x.L,'Total colaciones':x.T})),'Por empresa',[30,16,8,8,8,10,18,16]);
   add(Object.values(pd),'Por día',[12,8,8,8,10]);
-  add(det,'Detalle',[12,8,7,28,26,6,26,6,26,6,26,8,60]);
+  add(det,'Detalle',[12,8,7,28,26,6,26,6,26,6,26,6,22,8,26,60]);
   XLSX.writeFile(wb,'Gastro Service '+nombre+'.xlsx');
 }
 
@@ -929,7 +929,7 @@ const pagaLin=x=>x.emp?0:x.c*x.pu;
 const totMesa=m=>itemsMesa(m).reduce((a,x)=>a+pagaLin(x),0);
 const listaEmp=()=>(LISTA&&LISTA.l)||[];
 const nomLista=c=>(listaEmp().find(e=>e.cod===c)||{n:c}).n;
-function syncLista(){if(rol!=='admin'||!empsOk||LISTA===null)return;const l=EMPS.map(e=>({cod:e.cod,n:e.n||e.cod}));
+function syncLista(){if(rol!=='admin'||!empsOk||LISTA===null)return;const l=EMPS.map(e=>({cod:e.cod,n:e.n||e.cod,uid:e.uid||''}));
   if(JSON.stringify(l)!==JSON.stringify(LISTA.l||[]))setDoc(doc(db,'listas','empresas'),{l}).catch(e=>console.error(e))}
 function pintarMLog(){if(rol!=='admin'||!$('mLog'))return;
   const abiertas=Object.values(MESAS).filter(m=>m.abierta).length,venta=VENTAS.reduce((a,v)=>a+(v.total||0),0),platos=VENTAS.reduce((a,v)=>a+(v.items||[]).reduce((b,x)=>b+x.c,0),0);
@@ -993,7 +993,7 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
       <div class="acts"><button class="pri" id="mAgregar" ${PL.some(k=>mDraft[k])?'':'disabled'}>Agregar al pedido</button></div></div>
     <div class="card" style="margin-top:14px"><h3>Pedido de la mesa</h3>
       <ul class="mLin">${its.map((x,i)=>`<li><div><b>${x.c} × ${esc(x.nom)}</b>${x.nota?` <span class="note">– ${esc(x.nota)}</span>`:''}<br><span class="tag ${x.r?'ok':'sin'}">${x.r?'En cocina'+(x.r>1?' · adicional':''):'Sin enviar'}</span>${x.emp?` <span class="tag emp">Empresa: ${esc(x.empN)} · no paga</span>`:''}</div><b>${x.emp?'$0':plata(x.c*x.pu)}</b>${x.r?'<span></span>':`<button class="chico" data-mq="${i}">Quitar</button>`}</li>`).join('')||'<li class="note" style="display:block">Todavía no hay productos.</li>'}</ul>
-      <div class="mTot"><span>Total a pagar</span><span>${plata(totMesa(m))}</span></div>${its.some(x=>x.emp)?`<p class="note" style="margin:4px 0 0">${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)} ${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)===1?'colación':'colaciones'} de empresa servidas en la mesa (no se cobran aquí).</p>`:''}
+      <div class="mTot"><span>Total a pagar</span><span>${plata(totMesa(m))}</span></div>${its.some(x=>x.emp)?`<p class="note" style="margin:4px 0 0">${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)} ${its.filter(x=>x.emp).reduce((a,x)=>a+x.c,0)===1?'colación':'colaciones'} de empresa servidas en la mesa (no se cobran aquí; al cerrar la mesa se suman a los pedidos de su empresa).</p>`:''}
       <div class="acts"><button class="pri" id="mEnviar" ${sinEnv.length?'':'disabled'}>Enviar a cocina e imprimir${sinEnv.length?' ('+sinEnv.reduce((a,x)=>a+x.c,0)+')':''}</button>
         <button id="mCuenta" ${its.some(x=>x.r)?'':'disabled'}>Imprimir cuenta</button><button id="mCerrar">Cerrar mesa</button></div>
       <div class="mEst">${cms.slice(0,6).map(c=>`<div>${hTs(c.createdAt)} · ${c.tipo==='cuenta'?'Cuenta':'Comanda'+(c.ronda>1?' adicional':'')}: ${c.impreso?'impresa ✓':'<span class="esp">esperando impresora…</span>'}</div>`).join('')}
@@ -1013,6 +1013,8 @@ function pintarMesas(){const box=$('mesasBox');if(!box)return;
     if(!confirmarBtn($('mCerrar'),'¿Cerrar la mesa '+num+'?'))return;
     const env=its.filter(x=>x.r);
     try{const w=writeBatch(db);if(env.length)w.set(doc(collection(db,'ventasMesa')),{mesa:num,fecha:HOY,personas:m.personas||1,garzon:m.garzon||'',cliente:m.cliente||'',abre:m.abre||null,emp:m.emp||'',empN:m.empN||'',items:env.map(x=>({k:x.k,nom:x.nom,c:x.c,pu:x.pu,nota:x.nota||'',emp:x.emp||'',empN:x.empN||'',ronda:x.r})),total:env.reduce((a,x)=>a+pagaLin(x),0),colEmpresa:env.filter(x=>x.emp).reduce((a,x)=>a+x.c,0),rondas:m.ronda||0,createdAt:serverTimestamp(),cerradoPor:(auth.currentUser.email||'').split('@')[0]});
+      const porEmp={};env.filter(x=>x.emp).forEach(x=>{const o=porEmp[x.emp]=porEmp[x.emp]||{A:0,B:0,C:0};o[x.k]=(o[x.k]||0)+x.c});
+      Object.entries(porEmp).forEach(([cod,it])=>{const e=listaEmp().find(z=>z.cod===cod)||{};w.set(doc(collection(db,'pedidos')),{emp:cod,uid:e.uid||'',fecha:HOY,tu:'Local',it,menu:{...C.menu,D:nomPL('D')},createdAt:serverTimestamp(),origen:'mesa',mesa:num,garzon:m.garzon||''})});
       w.set(doc(db,'mesas',mesaSel),{n:num,abierta:false});await w.commit();toast('Mesa '+num+' cerrada'+(env.length?' · '+plata(env.reduce((a,x)=>a+pagaLin(x),0)):''));mesaSel=null;pintarMesas()}catch(e){toast('No se pudo cerrar: '+e.code)}};
 }
 function confirmarBtn(b,txt){if(b.dataset.conf==='1'){b.dataset.conf='';return true}const t=b.textContent;b.dataset.conf='1';b.textContent=txt;setTimeout(()=>{if(b.isConnected){b.dataset.conf='';b.textContent=t}},4000);return false}
@@ -1127,7 +1129,7 @@ $('xlsHist').onclick=async e=>{const b=e.currentTarget;
     const menus={};L.forEach(p=>{if(!menus[p.fecha]&&p.menu)menus[p.fecha]=p.menu});
     const ws2=XLSX.utils.json_to_sheet(dias.map(f=>({Fecha:fd(f),'Plato A':(menus[f]||{}).A||'','Plato B':(menus[f]||{}).B||'','Plato C':(menus[f]||{}).C||''})));ws2['!cols']=[{wch:12},{wch:32},{wch:32},{wch:32}];
     XLSX.utils.book_append_sheet(wb,ws2,'Menú de cada día');
-    const det=[];L.forEach(p=>{const mn=p.menu||{};P.filter(k=>p.it[k]).forEach(k=>det.push({Fecha:fd(p.fecha),Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:nomEmp(p.emp),Plato:mn[k]||k,Cantidad:p.it[k],Bebestibles:txtBeb(bebDe(p,k).reduce(sumaBeb,{})),'Nombres y notas':itemsDe(p,k).map(txtItem).join(', '),Impreso:p.impreso?'Sí':'No','Impreso por':p.impresoPor||''}))});
+    const det=[];L.forEach(p=>{const mn=p.menu||{};PL.filter(k=>p.it[k]).forEach(k=>det.push({Fecha:fd(p.fecha),Hora:hm(minDe(p.createdAt.toDate())),Turno:p.tu,Empresa:nomEmp(p.emp),Origen:p.origen==='mesa'?'Local, mesa '+p.mesa:'App',Plato:mn[k]||k,Cantidad:p.it[k],Bebestibles:txtBeb(bebDe(p,k).reduce(sumaBeb,{})),'Nombres y notas':itemsDe(p,k).map(txtItem).join(', '),Impreso:p.impreso?'Sí':'No','Impreso por':p.impresoPor||''}))});
     const ws3=XLSX.utils.json_to_sheet(det);ws3['!cols']=[{wch:12},{wch:7},{wch:7},{wch:28},{wch:30},{wch:9},{wch:60},{wch:8},{wch:14}];
     XLSX.utils.book_append_sheet(wb,ws3,'Detalle de pedidos');
     XLSX.writeFile(wb,'Gastro Service - Historial.xlsx');
@@ -1165,7 +1167,7 @@ function resumenDraft(){const n=tot(draft);P.forEach(k=>{if((draftN[k]||[]).leng
   $('detPedido').textContent=n?P.filter(k=>draft[k]).map(k=>draft[k]+' '+C.menu[k]).join(' · '):'Marca las cantidades arriba';reloj()}
 function pintarMios(){
   const mios=PEDS.slice().sort((a,b)=>tPed(a)-tPed(b)),r=sumar(mios.filter(p=>!p.anulado))[miCod];
-  $('mio').innerHTML=(mios.map(p=>`<li class="${p.anulado?'anulado':''}"><time>${hm(tPed(p))}</time><span class="pill ${tc(tuPed(p))}">${p.anulado?'Anulado':'Reparto '+tuPed(p)}</span><span>${P.filter(k=>p.it[k]).map(k=>p.it[k]+' × '+esc(C.menu[k])+txtNoms(p,k)).join(' · ')}</span></li>`).join('')+(r?`<li><b>Total hoy: ${ct(tot(r))}</b></li>`:''))||'<li class="note">Todavía no envían pedidos hoy.</li>';
+  $('mio').innerHTML=(mios.map(p=>`<li class="${p.anulado?'anulado':''}"><time>${hm(tPed(p))}</time><span class="pill ${p.origen==='mesa'?'t0':tc(tuPed(p))}">${p.anulado?'Anulado':p.origen==='mesa'?'En el local · mesa '+p.mesa:'Reparto '+tuPed(p)}</span><span>${PL.filter(k=>p.it[k]).map(k=>p.it[k]+' × '+esc((p.menu||{})[k]||C.menu[k]||k)+txtNoms(p,k)).join(' · ')}</span></li>`).join('')+(mios.some(p=>!p.anulado)?`<li><b>Total hoy: ${ct(mios.filter(p=>!p.anulado).reduce((a,p)=>a+tot(p.it),0))}</b></li>`:''))||'<li class="note">Todavía no envían pedidos hoy.</li>';
 }
 $('enviar').onclick=async()=>{const it={...draft};if(!tot(it)){toast('Marca al menos una colación');return}
   const tu=turnoDe(minDe(new Date()));if(tu<1){toast(tu===-1?'Todavía no abren los pedidos':'Los pedidos de hoy ya cerraron');return}
@@ -1181,7 +1183,7 @@ $('enviar').onclick=async()=>{const it={...draft};if(!tot(it)){toast('Marca al m
 async function misPedidos(){
   $('eSem').innerHTML='<tbody><tr><td class="note">Cargando…</td></tr></tbody>';
   try{const s=await getDocs(query(collection(db,'pedidos'),where('uid','==',auth.currentUser.uid))),desde=haceDias(6),dias={},T={A:0,B:0,C:0};
-    s.docs.map(x=>x.data()).filter(p=>p.fecha>=desde&&!p.anulado).forEach(p=>{const d=dias[p.fecha]=dias[p.fecha]||{A:0,B:0,C:0,menu:p.menu||{}};P.forEach(k=>{d[k]+=p.it[k]||0;T[k]+=p.it[k]||0})});
+    s.docs.map(x=>x.data()).filter(p=>p.fecha>=desde&&!p.anulado).forEach(p=>{const d=dias[p.fecha]=dias[p.fecha]||{A:0,B:0,C:0,D:0,menu:p.menu||{}};PL.forEach(k=>{d[k]+=p.it[k]||0;T[k]=(T[k]||0)+(p.it[k]||0)})});
     const fs=Object.keys(dias).sort().reverse();
     $('eKpis').innerHTML=`<div class="kpi tot"><b>${tot(T)}</b><span>colaciones en 7 días</span></div><div class="kpi"><b>${fs.length}</b><span>días con pedido</span></div>`;
     $('eSem').innerHTML=`<thead><tr><th>Día</th>${P.map(k=>`<th>${k}</th>`).join('')}<th>Total</th></tr></thead><tbody>${fs.map(f=>{const d=dias[f];return `<tr><td><b>${diaCorto(f)}</b><small>${P.filter(k=>d[k]).map(k=>esc(d.menu[k]||k)).join(' · ')}</small></td>${P.map(k=>`<td class="${d[k]?'':'z'}">${d[k]}</td>`).join('')}<td><b>${tot(d)}</b></td></tr>`}).join('')||'<tr><td colspan="5" class="note">Sin pedidos esta semana.</td></tr>'}</tbody>`;
@@ -1206,7 +1208,7 @@ $('instAnd').onclick=async()=>{
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
 
 // ---------- Actualización automática de la app ----------
-const VERSION='20261230150841';
+const VERSION='20261230151817';
 let nuevaV=null;
 async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}

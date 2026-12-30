@@ -105,6 +105,13 @@ service cloud.firestore {
         && (!('nombres' in request.resource.data) || request.resource.data.nombres is map)
         && (!('notas' in request.resource.data) || request.resource.data.notas is map)
         && cant(request.resource.data.it.A) && cant(request.resource.data.it.B) && cant(request.resource.data.it.C)
+      ) || (
+        // Colaciones de empresa servidas en una mesa del local (se registran al cerrar la mesa)
+        mesero()
+        && request.resource.data.origen == 'mesa'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['emp','uid','fecha','tu','it','menu','createdAt','origen','mesa','garzon'])
+        && request.resource.data.it.keys().hasOnly(['A','B','C','D'])
       );
       // Administración: solo puede marcar impreso o anulado; los pedidos no se borran
       allow update: if admin()
