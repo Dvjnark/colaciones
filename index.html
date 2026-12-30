@@ -272,6 +272,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 .est{font-size:12px;padding:2px 9px}.est.pen{background:#f3e3bd;color:#6b4a05}.est.imp{background:#e3eedb;color:#2f5617}.est.anu{background:#f6d9d4;color:#8a2416}
 .vivo li.anulado,#mio li.anulado{opacity:.55}.vivo li.anulado .q,#mio li.anulado span:last-child{text-decoration:line-through}
 .quien{color:var(--mute)}
+#actBar{position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:600;font-size:15px;max-width:94vw}
 #confImp{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,94vw);background:var(--ink);color:#fff;border-radius:16px;padding:16px 18px;z-index:70;box-shadow:0 12px 40px rgba(0,0,0,.35)}
 #confImp p{margin:0 0 12px;font-weight:600}#confImp button:not(.pri){background:transparent;color:#fff;border-color:#555}
 .nuevo{animation:nuevo 2.5s ease-out}@keyframes nuevo{0%{background:#f3e3bd}100%{background:transparent}}
@@ -489,6 +490,7 @@ td .n{display:inline-block;min-width:34px;text-align:center;font-weight:800;bord
 </main>
 
 <div id="velo"></div>
+<div id="actBar" class="hide" role="status"><span>Hay una versión nueva de la app.</span><button class="pri chico" id="actBtn">Actualizar ahora</button></div>
 <div id="confImp" class="hide" role="dialog" aria-live="polite"><p id="confTxt"></p><div class="acts" style="margin:0"><button class="pri" data-okimp>Sí, marcar como impresos</button><button data-noimp>No, no se imprimió</button></div></div>
 <div id="comanda"></div>
 <style id="cmPagina"></style>
@@ -883,6 +885,19 @@ $('instAnd').onclick=async()=>{
   if(promptInst){promptInst.prompt();const r=await promptInst.userChoice;promptInst=null;if(r.outcome!=='accepted')instMsg('Instalación cancelada. Puedes intentarlo de nuevo cuando quieras.');return}
   instMsg('<b>En Android, desde Chrome:</b><ol><li>Aprieta los tres puntos (⋮) arriba a la derecha.</li><li>Elige <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.</li><li>Confirma con <b>Instalar</b>.</li></ol>')};
 $('instIos').onclick=()=>instMsg('<b>En iPhone, desde Safari:</b><ol><li>Aprieta el botón <b>Compartir</b> (el cuadrado con una flecha hacia arriba), abajo al centro.</li><li>Baja y elige <b>Agregar a inicio</b>.</li><li>Aprieta <b>Agregar</b>, arriba a la derecha.</li></ol><p class="note" style="margin:6px 0 0">Si abriste el enlace desde WhatsApp u otra app, primero ábrelo en Safari.</p>');
+
+// ---------- Actualización automática de la app ----------
+const VERSION='20261230114449';
+let nuevaV=null;
+async function revisarVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+  if(j.v&&j.v!==VERSION&&j.v!==nuevaV){nuevaV=j.v;$('actBar').classList.remove('hide');intentarActualizar()}}catch(e){}}
+function ocupado(){const a=document.activeElement;return (a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||tot(draft)>0||!$('confImp').classList.contains('hide')}
+function actualizar(){location.replace(location.pathname+'?v='+nuevaV+location.hash)}
+function intentarActualizar(){if(!nuevaV)return;if(!ocupado()){setTimeout(()=>{if(!ocupado())actualizar()},8000)}}
+$('actBtn').onclick=actualizar;
+setInterval(revisarVersion,120000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){revisarVersion();intentarActualizar()}});
+setTimeout(revisarVersion,5000);
 
 setInterval(reloj,20000);reloj();
 </script>
